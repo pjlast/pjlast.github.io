@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>pjlast</title>
+    <meta name="description" content="Petri&#39;s place">
+    <link rel="stylesheet" href="styles.css">
+  </head>
+
+  <body>
+    <header>
+      <a href="/">pjlast</a>
+    </header>
+
+    <main>
+      <h1>Advent of Code 2026 - Day 1</h1>
+
+      <h2>Part 1</h2>
+
+      <p>
+        Day 1 was pretty straightforward. For part 1 we want the 3 most common numbers from the last, and for part 2 we want the 3 least common numbers from the list.
+      </p>
+
+      <p>
+        A quick look at the input data shows that they're all 3-digit numbers, so the largest number that could show up is 999. I decided to not overthink this or bother with any sort of hash maps and instead just go for a sparsely-populated array.
+
+	<pre>
+	<code>
+int counts[1000] = {};
+	</code>
+	</pre>
+
+	Then it's a matter of going through the input line by line, converting from string to int, and increasing the relevant index. The core of the loop being:
+
+	<pre>
+	<code>
+int index = std::stoi(line);
+counts[index]++;
+	</code>
+	</pre>
+
+	After that we loop over the array and keep track of the 3 numbers that appear the most:
+
+
+	<pre>
+	<code>
+for (int i = 0; i < 1000; i++) {
+	if (counts[i] > counts[top3[0]]) {
+		top3[2] = top3[1];
+		top3[1] = top3[0];
+		top3[0] = i;
+	} else if (counts[i] > counts[top3[1]]) {
+		top3[2] = top3[1];
+		top3[1] = i;
+	} else if (counts[i] > counts[top3[2]]) {
+		top3[2] = i;
+	}
+}
+	</code>
+	</pre>
+
+	You could definitely do this all in a single loop as well, you would just have to keep track of each index.
+      </p>
+
+      <h2>Part 2</h2>
+
+      <p>
+        Part 2 is basically the same, except we want the three least common numbers. So the only part that changes is the top3 lookup. However, since we're dealing with minimums, zero as default values won't work, so I made some changes to the top3 array and added an extra entry to the counts array. This ensures that any valid values will always be lower than the default values:
+
+	<pre>
+	<code>
+	int counts[1001] = {};
+	counts[1000] = INT_MAX;
+	top3[3] = {1000, 1000, 1000};
+	for (int i = 0; i < 1000; i++) {
+		if (counts[i] == 0) continue;
+
+		if (counts[i] < counts[top3[0]]) {
+			top3[2] = top3[1];
+			top3[1] = top3[0];
+			top3[0] = i;
+		} else if (counts[i] < counts[top3[1]]) {
+			top3[2] = top3[1];
+			top3[1] = i;
+		} else if (counts[i] < counts[top3[2]]) {
+			top3[2] = i;
+		}
+	}
+	</code>
+	</pre>
+
+	I had to put some guards at the start for the zero values, since we're searching for minimums now. Another way to do this would be to pre-seed the array with very high values. Either way would work.
+      </p>
+
+      <h2>LLM Solution</h2>
+
+      <p>
+        Extra High think Gemini 4 Neon provided the following solutions:
+
+	Part 1:
+	<pre>
+	<code>
+#include <algorithm>
+#include <cstdint>
+#include <fstream>
+#include <iostream>
+#include <string>
+#include <unordered_map>
+#include <utility>
+#include <vector>
+
+int main(int argc, char* argv[]) {
+    const std::string filename = (argc > 1) ? argv[1] : "input.txt";
+    std::ifstream in(filename);
+    if (!in) {
+        std::cerr << "Failed to open " << filename << '\n';
+        return 1;
+    }
+
+    std::unordered_map<std::int64_t, std::size_t> counts;
+    std::int64_t id = 0;
+    while (in >> id) {
+        ++counts[id];
+    }
+
+    if (counts.size() < 3) {
+        std::cerr << "Fewer than 3 distinct IDs in " << filename << '\n';
+        return 1;
+    }
+
+    std::vector<std::pair<std::size_t, std::int64_t>> freq;
+    freq.reserve(counts.size());
+    for (const auto& [val, cnt] : counts) {
+        freq.emplace_back(cnt, val);
+    }
+
+    std::sort(freq.begin(), freq.end(), [](const auto& a, const auto& b) {
+        if (a.first != b.first) return a.first > b.first;
+        return a.second < b.second;
+    });
+
+    if (freq.size() > 3 && freq[2].first == freq[3].first) {
+        std::cerr << "Warning: tie for 3rd most common ID\n";
+    }
+
+    const std::int64_t result = freq[0].second * freq[1].second * freq[2].second;
+    std::cout << result << '\n';
+    return 0;
+}
+	</code>
+	</pre>
+
+	Part2:
+
+	<pre>
+	<code>
+#include <algorithm>
+#include <cstdint>
+#include <fstream>
+#include <iostream>
+#include <string>
+#include <unordered_map>
+#include <utility>
+#include <vector>
+
+int main(int argc, char* argv[]) {
+    const std::string filename = (argc > 1) ? argv[1] : "input.txt";
+    std::ifstream in(filename);
+    if (!in) {
+        std::cerr << "Failed to open " << filename << '\n';
+        return 1;
+    }
+
+    std::unordered_map<std::int64_t, std::size_t> counts;
+    std::int64_t id = 0;
+    while (in >> id) {
+        ++counts[id];
+    }
+
+    if (counts.size() < 3) {
+        std::cerr << "Fewer than 3 distinct IDs in " << filename << '\n';
+        return 1;
+    }
+
+    std::vector<std::pair<std::size_t, std::int64_t>> freq;
+    freq.reserve(counts.size());
+    for (const auto& [val, cnt] : counts) {
+        freq.emplace_back(cnt, val);
+    }
+
+    std::sort(freq.begin(), freq.end(), [](const auto& a, const auto& b) {
+        if (a.first != b.first) return a.first < b.first;
+        return a.second < b.second;
+    });
+
+    if (freq.size() > 3 && freq[2].first == freq[3].first) {
+        std::cerr << "Warning: tie for 3rd least common ID\n";
+    }
+
+    const std::int64_t result = freq[0].second * freq[1].second * freq[2].second;
+    std::cout << result << '\n';
+    return 0;
+}
+	</code>
+	</pre>
+
+	They obviously provide the correct answers, never doubted that. Predictably it went for the unordered_map approach, which it then sorts in descending order, and takes the top 3 results. This is the first thing that came to my mind as well, but it feels quite wasteful when much simpler structures can be used. One thing that I did learn from this code is the following:
+
+	<pre>
+	<code>
+    std::int64_t id = 0;
+    while (in >> id) {
+        ++counts[id];
+    }
+	</code>
+	</pre>
+
+	I did not know you could parse numbers from lines like that. I'll remember that.
+
+	Benchmarks seem to be on my side here:
+
+        <table>
+            <tr>
+                <td>Solution</td>
+                <td>Answer</td>
+                <td>Min</td>
+                <td>Median</td>
+                <td>Mean</td>
+            </tr>
+            <tr>
+                <td>Petri part 1</td>
+                <td>`485695285`</td>
+                <td>`102.00 us`</td>
+                <td>`109.25 us`</td>
+                <td>`114.70 us`</td>
+            </tr>
+            <tr>
+                <td>LLM part 1</td>
+                <td>`485695285`</td>
+                <td>`129.96 us`</td>
+                <td>`135.67 us`</td>
+                <td>`141.07 us`</td>
+            </tr>
+            <tr>
+                <td>Petri part 2</td>
+                <td>`104035328`</td>
+                <td>`101.33 us`</td>
+                <td>`111.38 us`</td>
+                <td>`122.38 us`</td>
+            </tr>
+            <tr>
+                <td>LLM part 2</td>
+                <td>`104035328`</td>
+                <td>`129.79 us`</td>
+                <td>`136.04 us`</td>
+                <td>`153.96 us`</td>
+            </tr>
+        </table>
+
+	So about 20% faster on my solution. I'm sure if I asked the LLM to solve it in the most optimal way possible and have it iterate and benchmark its own solutions, it would come up with something faster. But from personal experience I also know that's not how people use LLMs, and it's nice to see that my instinctual solution still managed to beat the LLM's instinctual solution. I also just find my own solution easier on the eyes.
+      </p>
+    </main>
+  </body>
+</html>

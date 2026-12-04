@@ -287,32 +287,35 @@ for (char c : program) {
       <p>Anyways, let's do some benchmarks:</p>
 
       <table>
+  <caption>Benchmarks of my solutions vs. that of the LLM.</caption>
+  <thead>
     <tr>
-        <td>Solution</td>
-        <td>Min</td>
-        <td>Median</td>
-        <td>Mean</td>
+        <th scope="col">Solution</td>
+        <th scope="col">Min</td>
+        <th scope="col">Median</td>
+        <th scope="col">Mean</td>
     </tr>
+  </thead>
     <tr>
-        <td>Petri part 1</td>
+        <th scope="row">Petri part 1</td>
         <td>`29.92 us`</td>
         <td>`35.67 us`</td>
         <td>`38.70 us`</td>
     </tr>
     <tr>
-        <td>LLM part 1</td>
+        <th scope="row">LLM part 1</td>
         <td>`21.33 us`</td>
         <td>`24.25 us`</td>
         <td>`25.52 us`</td>
     </tr>
     <tr>
-        <td>Petri part 2</td>
+        <th scope="row">Petri part 2</td>
         <td>`1.71 us`</td>
         <td>`1.79 us`</td>
         <td>`1.83 us`</td>
     </tr>
     <tr>
-        <td>LLM part 2</td>
+        <th scope="row">LLM part 2</td>
         <td>`20.71 us`</td>
         <td>`23.75 us`</td>
         <td>`28.39 us`</td>

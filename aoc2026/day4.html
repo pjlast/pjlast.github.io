@@ -402,36 +402,41 @@ int main(int argc, char* argv[]) {
   </p>
 
   <table>
+  <caption>Benchmarks of my solutions vs. that of the LLM.</caption>
+    <thead>
     <tr>
-        <td>Solution</td>
-        <td>Min</td>
-        <td>Median</td>
-        <td>Mean</td>
+        <th scope="col">Solution</th>
+        <th scope="col">Min</th>
+        <th scope="col">Median</th>
+        <th scope="col">Mean</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr>
+        <th scope="row">Petri part 1</th>
+        <td>258.21 us</td>
+        <td>276.08 us</td>
+        <td>292.56 us</td>
     </tr>
     <tr>
-        <td>Petri part 1</td>
-        <td>`258.21 us`</td>
-        <td>`276.08 us`</td>
-        <td>`292.56 us`</td>
+        <th scope="row">LLM part 1</th>
+        <td>258.21 us</td>
+        <td>270.46 us</td>
+        <td>280.37 us</td>
     </tr>
     <tr>
-        <td>LLM part 1</td>
-        <td>`258.21 us`</td>
-        <td>`270.46 us`</td>
-        <td>`280.37 us`</td>
+        <th scope="row">Petri part 2</th>
+        <td>1.26 ms</td>
+        <td>1.29 ms</td>
+        <td>1.30 ms</td>
     </tr>
     <tr>
-        <td>Petri part 2</td>
-        <td>`1.26 ms`</td>
-        <td>`1.29 ms`</td>
-        <td>`1.30 ms`</td>
+	<th scope="row">LLM part 2</th>
+        <td>26.99 ms</td>
+        <td>27.63 ms</td>
+        <td>27.77 ms</td>
     </tr>
-    <tr>
-        <td>LLM part 2</td>
-        <td>`26.99 ms`</td>
-        <td>`27.63 ms`</td>
-        <td>`27.77 ms`</td>
-    </tr>
+    </tbody>
 </table>
 
 <p>

@@ -330,36 +330,41 @@ int main(int argc, char* argv[]) {
       <p>Since the approaches are basically the same, I don't care much for benchmarks. I suspect Gemini will win here because it's doing some early-stopping in the iterations that I didn't bother with (I did think about adding it, but just didn't feel like it. Which is a point for the LLM I guess: it never doesn't feel like it). But we'll do them anyways:</p>
 
 <table>
+  <caption>Benchmarks of my solutions vs. that of the LLM.</caption>
+  <thead>
     <tr>
-        <td>Solution</td>
-        <td>Min</td>
-        <td>Median</td>
-        <td>Mean</td>
+        <th scope="col">Solution</th>
+        <th scope="col">Min</th>
+        <th scope="col">Median</th>
+        <th scope="col">Mean</th>
     </tr>
+  </thead>
+  <tbody>
     <tr>
-        <td>Petri part 1</td>
+        <th scope="row">Petri part 1</th>
         <td>106.17 us</td>
         <td>120.25 us</td>
         <td>128.34 us</td>
     </tr>
     <tr>
-        <td>LLM part 1</td>
+        <th scope="row">LLM part 1</th>
         <td>74.42 us</td>
         <td>83.77 us</td>
         <td>90.29 us</td>
     </tr>
     <tr>
-        <td>Petri part 2</td>
+        <th scope="row">Petri part 2</th>
         <td>3545.00 us</td>
         <td>3677.58 us</td>
         <td>3694.17 us</td>
     </tr>
     <tr>
-        <td>LLM part 2</td>
+        <th scope="row">LLM part 2</th>
         <td>1313.83 us</td>
         <td>1373.94 us</td>
         <td>1386.89 us</td>
     </tr>
+  </tbody>
 </table>
 
 <p>As expected, LLM wins. It gave the reason I suspected: early stopping and not running checks on things we know are going to be out of bounds.</p>

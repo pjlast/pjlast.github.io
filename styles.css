@@ -11,6 +11,12 @@ body {
 	}
 }
 
+header, main, footer {
+	max-width: 65ch;
+	line-height: 1.6;
+	margin-inline: auto;
+}
+
 @media (prefers-color-scheme: dark) {
 	body {
 		background-color: #282828;

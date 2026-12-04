@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8">
@@ -16,49 +16,65 @@
 
     <main>
       <article>
-      <h1>Advent of Code 2026 - Day 1</h1>
+        <h1>Advent of Code 2026 - Day 1</h1>
 
-      <aside>
-	      <h2>Related links</h2>
-	      <ul>
-		      <li><a href="https://adventofcode.com/2026/day/1">Advent of Code 2026 - Day 1</a></li>
-	      </ul>
-      </aside>
+        <aside>
+          <h2>Related links</h2>
+          <ul>
+            <li>
+              <a href="https://adventofcode.com/2026/day/1"
+                >Advent of Code 2026 - Day 1</a
+              >
+            </li>
+          </ul>
+        </aside>
 
-      <h2>Part 1</h2>
+        <h2>Part 1</h2>
 
-      <p>
-        Alright part 1 comes down to this one phrase: <q cite="https://adventofcode.com/2026/day/1">identify the three most common IDs in the list</q>. Pretty straightforward as far as problems go.
-      </p>
+        <p>
+          Alright part 1 comes down to this one phrase:
+          <q cite="https://adventofcode.com/2026/day/1"
+            >identify the three most common IDs in the list</q
+          >. Pretty straightforward as far as problems go.
+        </p>
 
-      <p>
-        Breaking it down, there are three steps to this:
-	<ol>
-		<li>Count the items in the list.</li>
-		<li>Sort the list in descending order.</li>
-		<li>Take the top three items in the list.</li>
-	</ol>
-	If we were doing this in a functional programming language this would probably be the one-line solution.
-      </p>
+        <p>Breaking it down, there are three steps to this:</p>
+        <ol>
+          <li>Count the items in the list.</li>
+          <li>Sort the list in descending order.</li>
+          <li>Take the top three items in the list.</li>
+        </ol>
+        <p>
+          If we were doing this in a functional programming language this would
+          probably be the one-line solution.
+        </p>
 
-      <p>
-        If I were to implement the above steps directly, it would probably look something like: read file line-by-line and increment entries in an unordered map. Sort the map's keys by their counts in descending order. Take the first three elements. However, looking at the input data, all entries are three-digit integers, so the theoretical highest number is 999. I think we can forgo the unordered map and just use a sparsely populated array instead.
-      </p>
+        <p>
+          If I were to implement the above steps directly, it would probably
+          look something like: read file line-by-line and increment entries in
+          an unordered map. Sort the map's keys by their counts in descending
+          order. Take the first three elements. However, looking at the input
+          data, all entries are three-digit integers, so the theoretical highest
+          number is 999. I think we can forgo the unordered map and just use a
+          sparsely populated array instead.
+        </p>
 
-      <pre><code>int counts[1000] = {};
+        <pre><code>int counts[1000] = {};
 
 std::string line;
 while (std::getline(file, line)) {
   int num = std::stoi(line);
   counts[num]++;
 }
-      </pre></code>
+      </code></pre>
 
-      <p>
-        Now it's a matter of finding the three indexes with the highest counts. I don't think sorting is worth it here, we can find the top three in a single pass over the array:
-      </p>
+        <p>
+          Now it's a matter of finding the three indexes with the highest
+          counts. I don't think sorting is worth it here, we can find the top
+          three in a single pass over the array:
+        </p>
 
-      <pre><code>int top3[3] = {};
+        <pre><code>int top3[3] = {};
 
 for (int i = 0; i &lt 1000; i++) {
   if (counts[i] > counts[top3[0]]) {
@@ -71,21 +87,42 @@ for (int i = 0; i &lt 1000; i++) {
   } else if (counts[i] > counts[top3[2]]) {
     top3[2] = i
   }
-}</pre></code>
+}</code></pre>
 
-      <p>
-      So if a new index contains a number higher than one of the previous indices, we scootch everything over by one spot and slot the new index in there. Once we're through the list, we have the three indices with the highest counts.
-      </p>
-      <p id="zero-init-note">Something worth calling out here: From a cursory glance at the input data, we know that all the numbers are 3-digit numbers, so we know we can leave <code>top3</code> initialized at zero, since <code>counts[0]</code> will return 0 for each entry. If this was not the case, we would have to use some sort of sentinel value instead, since <code>counts[top3[0]]</code>, <code>counts[top3[1]]</code>, and <code>counts[top3[2]]</code> could all contain the highest count in the list and we'd have the wrong solution.
-      </p>
+        <p>
+          So if a new index contains a number higher than one of the previous
+          indices, we scootch everything over by one spot and slot the new index
+          in there. Once we're through the list, we have the three indices with
+          the highest counts.
+        </p>
+        <p id="zero-init-note">
+          Something worth calling out here: From a cursory glance at the input
+          data, we know that all the numbers are 3-digit numbers, so we know we
+          can leave <code>top3</code> initialized at zero, since
+          <code>counts[0]</code> will return 0 for each entry. If this was not
+          the case, we would have to use some sort of sentinel value instead,
+          since <code>counts[top3[0]]</code>, <code>counts[top3[1]]</code>, and
+          <code>counts[top3[2]]</code> could all contain the highest count in
+          the list and we'd have the wrong solution.
+        </p>
 
-      <h2>Part 2</h2>
+        <h2>Part 2</h2>
 
-      <p>
-      Part 2 is basically the same, except now the task is: <q cite="https://adventofcode/2026/day1">identify the three least common IDs in the list</q>. The solution is basically the same, except now the <a href="#zero-init-note">caveat I called out in part 1</a> about sentinel values come into play. Since we want minimum values, the default values of 0 will mess with our solution. There's multiple ways to do this, but what I'm going to do is add an extra element to the array, set its value to <code>INT_MAX</code> and set all three elements of <code>top3</code> to that index. This way, all counts are guaranteed to be lower and will scoot out the high counts.
-      </p>
+        <p>
+          Part 2 is basically the same, except now the task is:
+          <q cite="https://adventofcode/2026/day1"
+            >identify the three least common IDs in the list</q
+          >. The solution is basically the same, except now the
+          <a href="#zero-init-note">caveat I called out in part 1</a> about
+          sentinel values come into play. Since we want minimum values, the
+          default values of 0 will mess with our solution. There's multiple ways
+          to do this, but what I'm going to do is add an extra element to the
+          array, set its value to <code>INT_MAX</code> and set all three
+          elements of <code>top3</code> to that index. This way, all counts are
+          guaranteed to be lower and will scoot out the high counts.
+        </p>
 
-	<pre><code>int counts[1001] = {};
+        <pre><code>int counts[1001] = {};
 // ...
 // Load counts as normal
 // ...
@@ -110,19 +147,15 @@ for (int i = 0; i < 1000; i++) {
   }
 }</code></pre>
 
-  <p>
-    And that's that for day 1.
-  </p>
+        <p>And that's that for day 1.</p>
 
-      <h2>LLM Solution</h2>
+        <h2>LLM Solution</h2>
 
-      <p>
-        Extra High think Gemini 4 Neon provided the following solutions:
-      </p>
+        <p>Extra High think Gemini 4 Neon provided the following solutions:</p>
 
-      <figure>
-	      <figcaption>LLM solution to part 1</figcaption>
-	<pre><code>#include &ltalgorithm>
+        <figure>
+          <figcaption>LLM solution to part 1</figcaption>
+          <pre><code>#include &ltalgorithm>
 #include &ltcstdint>
 #include &ltfstream>
 #include &ltiostream>
@@ -169,13 +202,11 @@ int main(int argc, char* argv[]) {
     std::cout << result << '\n';
     return 0;
 }</code></pre>
-      </figure>
+        </figure>
 
-      <figure>
-	      <figcaption>LLM solution to part 2</figcaption>
-	<pre>
-	<code>
-#include &ltalgorithm>
+        <figure>
+          <figcaption>LLM solution to part 2</figcaption>
+          <pre><code>#include &ltalgorithm>
 #include &ltcstdint>
 #include &ltfstream>
 #include &ltiostream>
@@ -222,74 +253,88 @@ int main(int argc, char* argv[]) {
     std::cout << result << '\n';
     return 0;
 }</code></pre>
-      </figure>
+        </figure>
 
-      <p>
-        The LLM opted for the approach I outlined initially: read counts into an unordered map, store that into a vector of <code>(count, value)</code> pairs, sort the vector, and grab the top/bottom three.
-      </p>
+        <p>
+          The LLM opted for the approach I outlined initially: read counts into
+          an unordered map, store that into a vector of
+          <code>(count, value)</code> pairs, sort the vector, and grab the
+          top/bottom three.
+        </p>
 
-      <p>
-        I did not opt for this solution because
-	<ol>
-		<li>I think the array approach is simpler and probably easier to read.</li>
-		<li>The array approach is probably faster, since we're not doing heap-shenanigans with the map, and we don't have to loop through lists multiple times in order to store them again and sort them.
-	</ol>
+        <p>I did not opt for this solution because</p>
+        <ol>
+          <li>
+            I think the array approach is simpler and probably easier to read.
+          </li>
+          <li>
+            The array approach is probably faster, since we're not doing
+            heap-shenanigans with the map, and we don't have to loop through
+            lists multiple times in order to store them again and sort them.
+          </li>
+        </ol>
 
-	But let's not guess, we can run some benchmarks.
-      </p>
+        <p>But let's not guess, we can run some benchmarks.</p>
 
         <table>
-  <caption>Benchmarks of my solutions vs. that of the LLM.</caption>
-  <thead>
+          <caption>
+            Benchmarks of my solutions vs. that of the LLM.
+          </caption>
+          <thead>
             <tr>
-                <th scope="col">Solution</th>
-                <th scope="col">Min</th>
-                <th scope="col">Median</th>
-                <th scope="col">Mean</th>
+              <th scope="col">Solution</th>
+              <th scope="col">Min</th>
+              <th scope="col">Median</th>
+              <th scope="col">Mean</th>
             </tr>
-  </thead>
-  <tbody>
+          </thead>
+          <tbody>
             <tr>
-                <th scope="row">Petri part 1</th>
-                <td>102.00 us</td>
-                <td>109.25 us</td>
-                <td>114.70 us</td>
-            </tr>
-            <tr>
-                <th scope="row">LLM part 1</th>
-                <td>129.96 us</td>
-                <td>135.67 us</td>
-                <td>141.07 us</td>
+              <th scope="row">Petri part 1</th>
+              <td>102.00 us</td>
+              <td>109.25 us</td>
+              <td>114.70 us</td>
             </tr>
             <tr>
-                <th scope="row">Petri part 2</th>
-                <td>101.33 us</td>
-                <td>111.38 us</td>
-                <td>122.38 us</td>
+              <th scope="row">LLM part 1</th>
+              <td>129.96 us</td>
+              <td>135.67 us</td>
+              <td>141.07 us</td>
             </tr>
             <tr>
-                <th scope="row">LLM part 2</th>
-                <td>129.79 us</td>
-                <td>136.04 us</td>
-                <td>153.96 us</td>
+              <th scope="row">Petri part 2</th>
+              <td>101.33 us</td>
+              <td>111.38 us</td>
+              <td>122.38 us</td>
             </tr>
-  </tbody>
+            <tr>
+              <th scope="row">LLM part 2</th>
+              <td>129.79 us</td>
+              <td>136.04 us</td>
+              <td>153.96 us</td>
+            </tr>
+          </tbody>
         </table>
 
-	<p>
-	So about 20% faster on my solution. I'm sure if I asked the LLM to solve it in the most optimal way possible and have it iterate and benchmark its own solutions, it would come up with something faster. But from a "just solve this" point of view I think my approach is both simpler and more efficient and just felt like the right thing to do.
-      </p>
+        <p>
+          So about 20% faster on my solution. I'm sure if I asked the LLM to
+          solve it in the most optimal way possible and have it iterate and
+          benchmark its own solutions, it would come up with something faster.
+          But from a "just solve this" point of view I think my approach is both
+          simpler and more efficient and just felt like the right thing to do.
+        </p>
 
-      <p>
-        I did learn something from the LLM though. I did not know you could just automagically parse numbers like this in C++:
-      </p>
+        <p>
+          I did learn something from the LLM though. I did not know you could
+          just automagically parse numbers like this in C++:
+        </p>
 
-      <pre><code>std::int64_t id = 0;
+        <pre><code>std::int64_t id = 0;
 while (in >> id) {
   ++counts[id];
-}</pre></code>
+}</code></pre>
 
-      <p>That's pretty cool and I'll remember that for the other days.</p>
+        <p>That's pretty cool and I'll remember that for the other days.</p>
       </article>
     </main>
   </body>

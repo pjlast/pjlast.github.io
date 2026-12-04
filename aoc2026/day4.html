@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8">
@@ -16,32 +16,51 @@
 
     <main>
       <article>
-      <h1>Advent of Code 2026 - Day 4</h1>
+        <h1>Advent of Code 2026 - Day 4</h1>
 
-      <aside>
-	      <h2>Related links</h2>
-	      <ul>
-		      <li><a href="https://adventofcode.com/2026/day/4">Advent of Code 2026 - Day 4</a></li>
-	      </ul>
-      </aside>
+        <aside>
+          <h2>Related links</h2>
+          <ul>
+            <li>
+              <a href="https://adventofcode.com/2026/day/4"
+                >Advent of Code 2026 - Day 4</a
+              >
+            </li>
+          </ul>
+        </aside>
 
-      <h2>Part 1</h2>
+        <h2>Part 1</h2>
 
-      <p>
-        Alright, for each line we want to use the existing characters to try and deduce some sort of pattern that would line up and fill in the question marks when repeated. My immediate thought is to special-case certain cases: If there's only a single letter or no letters at all, the answer for that line is 1.
-      </p>
+        <p>
+          Alright, for each line we want to use the existing characters to try
+          and deduce some sort of pattern that would line up and fill in the
+          question marks when repeated. My immediate thought is to special-case
+          certain cases: If there's only a single letter or no letters at all,
+          the answer for that line is 1.
+        </p>
 
-      <p>
-        One thing that counts in our favour for the rest is that a barcode is at most 8 characters long (quick look at the input data tells us this).
-      </p>
+        <p>
+          One thing that counts in our favour for the rest is that a barcode is
+          at most 8 characters long (quick look at the input data tells us
+          this).
+        </p>
 
-      <img src="5minuteslater.jpg">
+        <img src="5minuteslater.jpg">
 
-      <p>
-        Alright went to grab breakfast and immediately thought of something: Since the maximum length of a sequence is 8, we can just exhaustively test for an answer. First one to fit wins. How do we do the testing? Like this: we start with a sequence of 1, filled with <code>'?'</code> characters. We step that over the provided barcode, and every time we encounter a non-<code>'?'</code> character, we slot that into the sequence. If two characters clash, it's an invalid sequence, and we lengthen the sequence by 1. If we manage to step through the barcode without a clash, it's a valid sequence and probably the shortest one.
-      </p>
+        <p>
+          Alright went to grab breakfast and immediately thought of something:
+          Since the maximum length of a sequence is 8, we can just exhaustively
+          test for an answer. First one to fit wins. How do we do the testing?
+          Like this: we start with a sequence of 1, filled with
+          <code>'?'</code> characters. We step that over the provided barcode,
+          and every time we encounter a non-<code>'?'</code> character, we slot
+          that into the sequence. If two characters clash, it's an invalid
+          sequence, and we lengthen the sequence by 1. If we manage to step
+          through the barcode without a clash, it's a valid sequence and
+          probably the shortest one.
+        </p>
 
-      <pre><code>bool check_sequence_length(std::string& barcode, int length) {
+        <pre><code>bool check_sequence_length(std::string& barcode, int length) {
   int barcode_length = barcode.length();
   char seq[8] = {'?', '?', '?', '?', '?', '?', '?', '?'};
 
@@ -55,29 +74,40 @@
   }
 
   return true;
-} </code></pre>
+}</code></pre>
 
-      <p>
-        This function just checks if a given sequence length would work given the criteria we laid out. I kept the sequence a character array of 8, and then we'll just use the first <code>length</code> indices of the sequence. This way we don't have to worry about variable array lengths. We loop over the barcode, and then we want to re-use the first <code>length</code> characters of the sequence in a loop-like fashion. We can do this by simply taking the remainder of <code>i</code> divided by the <code>length</code>.
-      </p>
+        <p>
+          This function just checks if a given sequence length would work given
+          the criteria we laid out. I kept the sequence a character array of 8,
+          and then we'll just use the first <code>length</code> indices of the
+          sequence. This way we don't have to worry about variable array
+          lengths. We loop over the barcode, and then we want to re-use the
+          first <code>length</code> characters of the sequence in a loop-like
+          fashion. We can do this by simply taking the remainder of
+          <code>i</code> divided by the <code>length</code>.
+        </p>
 
-      <p>
-        Stick this function in a loop, checking the lengths from 1 to the length of the barcode and sum 'em all together. On to part 2.
-      </p>
+        <p>
+          Stick this function in a loop, checking the lengths from 1 to the
+          length of the barcode and sum 'em all together. On to part 2.
+        </p>
 
-      <h2>Part 2</h2>
+        <h2>Part 2</h2>
 
-      <p>
-        Turns out it was all just one massively long barcode (I actually anticipated that this was going to be the case ╮(ᵕ—ᴗ—)╭).
+        <p>
+          Turns out it was all just one massively long barcode (I actually
+          anticipated that this was going to be the case ╮(ᵕ—ᴗ—)╭). I think we
+          can re-use our function from above. If there's another trick to doing
+          this even faster it doesn't immediately come to mind. We just need to
+          up our maximum sequence length. I'm just going to hardcode this to the
+          input length.
+        </p>
 
-	I think we can re-use our function from above. If there's another trick to doing this even faster it doesn't immediately come to mind. We just need to up our maximum sequence length. I'm just going to hardcode this to the input length.
-      </p>
+        <h2>LLM Solution</h2>
 
-      <h2>LLM Solution</h2>
-
-      <figure>
-	      <figcaption>LLM solution to part 1</figcaption>
-	<pre><code>#include &ltfstream>
+        <figure>
+          <figcaption>LLM solution to part 1</figcaption>
+          <pre><code>#include &ltfstream>
 #include &ltiostream>
 #include &ltstring>
 
@@ -130,11 +160,11 @@ int main(int argc, char* argv[]) {
     std::cout << total << "\n";
     return 0;
 }</code></pre>
-      </figure>
+        </figure>
 
-      <figure>
-	      <figcaption>LLM solution to part 2</figcaption>
-	<pre><code>#include &ltalgorithm>
+        <figure>
+          <figcaption>LLM solution to part 2</figcaption>
+          <pre><code>#include &ltalgorithm>
 #include &ltcctype>
 #include &ltfstream>
 #include &ltiostream>
@@ -183,7 +213,7 @@ void ntt(std::vector&ltint>& a, bool invert) {
             long long w = 1;
             for (int j = 0; j < half; ++j) {
                 const int u = a[i + j];
-                const int v = static_cast<int>((a[i + j + half] * w) % MOD);
+                const int v = static_cast&ltint>((a[i + j + half] * w) % MOD);
                 int sum = u + v;
                 if (sum >= MOD) sum -= MOD;
                 int diff = u - v;
@@ -279,7 +309,7 @@ int main(int argc, char* argv[]) {
     std::string barcode;
     char ch;
     while (input.get(ch)) {
-        if (!std::isspace(static_cast<unsigned char>(ch))) {
+        if (!std::isspace(static_cast&ltunsigned char>(ch))) {
             barcode.push_back(ch);
         }
     }
@@ -287,164 +317,200 @@ int main(int argc, char* argv[]) {
     std::cout << min_instructions(barcode) << "\n";
     return 0;
 }</code></pre>
-      </figure>
+        </figure>
 
-      <p>Part 1 is basically the same, however the way it checks for conflicts is a bit different. What it decided to do instead was to only check the entries in the array itself and see if the same colour repeats in the expected slots. Kinda nice that you don't need multiple arrays. While implementing my solution I thought of this as well, but thought the visual aspect of slotting colours into place in a placeholder array was a bit easier to understand, so went with that instead.</p>
+        <p>
+          Part 1 is basically the same, however the way it checks for conflicts
+          is a bit different. What it decided to do instead was to only check
+          the entries in the array itself and see if the same colour repeats in
+          the expected slots. Kinda nice that you don't need multiple arrays.
+          While implementing my solution I thought of this as well, but thought
+          the visual aspect of slotting colours into place in a placeholder
+          array was a bit easier to understand, so went with that instead.
+        </p>
 
-      <p>
-        As for part 2: I don't know what the hell it did. I asked it for an explanation in simpler terms, and I'm going to paste that here verbatim. I'm not going to read it right now, might have a look tonight:
-      </p>
+        <p>
+          As for part 2: I don't know what the hell it did. I asked it for an
+          explanation in simpler terms, and I'm going to paste that here
+          verbatim. I'm not going to read it right now, might have a look
+          tonight:
+        </p>
 
-    <p>
-      Rather than checking every possible repeating pattern from scratch on a
-      20,000-character barcode, the solution reframes the problem around
-      <em>clashing distances</em> and computes them all at once in four steps.
-    </p>
+        <p>
+          Rather than checking every possible repeating pattern from scratch on
+          a 20,000-character barcode, the solution reframes the problem around
+          <em>clashing distances</em> and computes them all at once in four
+          steps.
+        </p>
 
-  <section>
-    <h3>1. Glue the Barcode Back Together</h3>
-    <p>
-      First, we read the input character by character and strip out all newlines
-      and whitespace, turning the 4,002 lines back into one 20,000-character
-      barcode.
-    </p>
-  </section>
+        <section>
+          <h3>1. Glue the Barcode Back Together</h3>
+          <p>
+            First, we read the input character by character and strip out all
+            newlines and whitespace, turning the 4,002 lines back into one
+            20,000-character barcode.
+          </p>
+        </section>
 
-  <section>
-    <h3>2. Reframe the Question as &ldquo;Clashing Distances&rdquo;</h3>
-    <p>
-      A repeating instruction length <var>p</var> fails if two positions have
-      <strong>different known colors</strong> and land on the same slot of the
-      repeating cycle. Two positions <var>i</var> and <var>j</var> land on the
-      same slot if and only if their distance <var>d</var> = <var>j</var> &minus; <var>i</var>
-      is a <strong>multiple of <var>p</var></strong>.
-    </p>
-    <p>
-      For example, if position 2 is <code>r</code> and position 8 is
-      <code>b</code>, their distance is 6. That rules out <var>p</var> = 1, 2,
-      3, and 6, because 6 is a multiple of each of them.
-    </p>
-    <p>
-      If we first build a table answering, for every distance
-      <var>d</var> = 1, &hellip;, <var>n</var> &minus; 1,
-      <q>is there at least one color clash <var>d</var> steps apart?</q>, then
-      testing a candidate length <var>p</var> is trivial: just check distances
-      <var>p</var>, 2<var>p</var>, 3<var>p</var>, &hellip; and make sure none of
-      them clash.
-    </p>
-  </section>
+        <section>
+          <h3>2. Reframe the Question as &ldquo;Clashing Distances&rdquo;</h3>
+          <p>
+            A repeating instruction length <var>p</var> fails if two positions
+            have <strong>different known colors</strong> and land on the same
+            slot of the repeating cycle. Two positions <var>i</var> and
+            <var>j</var> land on the same slot if and only if their distance
+            <var>d</var> = <var>j</var> &minus; <var>i</var> is a
+            <strong>multiple of <var>p</var></strong
+            >.
+          </p>
+          <p>
+            For example, if position 2 is <code>r</code> and position 8 is
+            <code>b</code>, their distance is 6. That rules out <var>p</var> =
+            1, 2, 3, and 6, because 6 is a multiple of each of them.
+          </p>
+          <p>
+            If we first build a table answering, for every distance
+            <var>d</var> = 1, &hellip;, <var>n</var> &minus; 1,
+            <q>is there at least one color clash <var>d</var> steps apart?</q>,
+            then testing a candidate length <var>p</var> is trivial: just check
+            distances <var>p</var>, 2<var>p</var>, 3<var>p</var>, &hellip; and
+            make sure none of them clash.
+          </p>
+        </section>
 
-  <section>
-    <h3>3. Count Clashes Using a Subtraction Trick</h3>
-    <p>
-      Imagine sliding a copy of the barcode <var>d</var> steps over itself and
-      looking at every overlapping pair (<var>i</var>, <var>i</var> + <var>d</var>).
-      Whenever both positions are known (not <code>?</code>), they must either
-      match or clash. So instead of comparing every pair of different colors
-      separately, we use:
-    </p>
-    <p>
-      <strong>Clashes at distance <var>d</var></strong> =
-      (pairs where both are known) &minus; (pairs where both are the same color)
-    </p>
-    <p>Concretely, for every distance <var>d</var> we combine seven overlap counts:</p>
-    <ul>
-      <li><strong>Add</strong> all overlaps where both spots are known (not <code>?</code>).</li>
-      <li>
-        <strong>Subtract</strong> all overlaps where both spots are the same
-        color, once for each of the six colors: <code>r</code>, <code>o</code>,
-        <code>y</code>, <code>g</code>, <code>b</code>, and <code>v</code>.
-      </li>
-    </ul>
-    <p>
-      Whatever remains at distance <var>d</var> is the exact number of color
-      clashes <var>d</var> steps apart.
-    </p>
-  </section>
+        <section>
+          <h3>3. Count Clashes Using a Subtraction Trick</h3>
+          <p>
+            Imagine sliding a copy of the barcode <var>d</var> steps over itself
+            and looking at every overlapping pair (<var>i</var>, <var>i</var> +
+            <var>d</var>). Whenever both positions are known (not
+            <code>?</code>), they must either match or clash. So instead of
+            comparing every pair of different colors separately, we use:
+          </p>
+          <p>
+            <strong>Clashes at distance <var>d</var></strong> = (pairs where
+            both are known) &minus; (pairs where both are the same color)
+          </p>
+          <p>
+            Concretely, for every distance <var>d</var> we combine seven overlap
+            counts:
+          </p>
+          <ul>
+            <li>
+              <strong>Add</strong> all overlaps where both spots are known (not
+              <code>?</code>).
+            </li>
+            <li>
+              <strong>Subtract</strong> all overlaps where both spots are the
+              same color, once for each of the six colors: <code>r</code>,
+              <code>o</code>, <code>y</code>, <code>g</code>, <code>b</code>,
+              and <code>v</code>.
+            </li>
+          </ul>
+          <p>
+            Whatever remains at distance <var>d</var> is the exact number of
+            color clashes <var>d</var> steps apart.
+          </p>
+        </section>
 
-  <section>
-    <h3>4. Compute All Distances at Once with Fast Multiplication (NTT)</h3>
-    <p>
-      Sliding a 0/1 array over itself and counting how many 1s line up at every
-      shift <var>d</var> is mathematically identical to multiplying two
-      polynomials (one normal and one reversed).
-    </p>
-    <ul>
-      <li>
-        Doing this directly takes <code>O(<var>n</var><sup>2</sup>)</code> work
-        by comparing every pair of positions.
-      </li>
-      <li>
-        Using a <strong>Number Theoretic Transform (<abbr title="Number Theoretic Transform">NTT</abbr>)</strong>
-        &mdash; the exact whole-number cousin of the Fast Fourier Transform
-        (<abbr title="Fast Fourier Transform">FFT</abbr>) &mdash; computes all
-        20,000 distances simultaneously in
-        <code>O(<var>n</var> log <var>n</var>)</code> time with no
-        floating-point rounding errors.
-      </li>
-      <li>
-        Because the transform is linear, we add and subtract all seven
-        transformed arrays together first and run the inverse transform only
-        <strong>once</strong>.
-      </li>
-    </ul>
-    <p>
-      Finally, we scan <var>p</var> = 1, 2, 3, &hellip; and return the first
-      <var>p</var> whose multiples <var>p</var>, 2<var>p</var>, 3<var>p</var>,
-      &hellip; all have 0 clashes, finding the answer (<strong>1591</strong>) in
-      a few milliseconds.
-    </p>
-  </section>
+        <section>
+          <h3>
+            4. Compute All Distances at Once with Fast Multiplication (NTT)
+          </h3>
+          <p>
+            Sliding a 0/1 array over itself and counting how many 1s line up at
+            every shift <var>d</var> is mathematically identical to multiplying
+            two polynomials (one normal and one reversed).
+          </p>
+          <ul>
+            <li>
+              Doing this directly takes
+              <code>O(<var>n</var><sup>2</sup>)</code> work by comparing every
+              pair of positions.
+            </li>
+            <li>
+              Using a
+              <strong
+                >Number Theoretic Transform (<abbr
+                  title="Number Theoretic Transform"
+                  >NTT</abbr
+                >)</strong
+              >
+              &mdash; the exact whole-number cousin of the Fast Fourier
+              Transform (<abbr title="Fast Fourier Transform">FFT</abbr>)
+              &mdash; computes all 20,000 distances simultaneously in
+              <code>O(<var>n</var> log <var>n</var>)</code> time with no
+              floating-point rounding errors.
+            </li>
+            <li>
+              Because the transform is linear, we add and subtract all seven
+              transformed arrays together first and run the inverse transform
+              only
+              <strong>once</strong>.
+            </li>
+          </ul>
+          <p>
+            Finally, we scan <var>p</var> = 1, 2, 3, &hellip; and return the
+            first <var>p</var> whose multiples <var>p</var>, 2<var>p</var>,
+            3<var>p</var>, &hellip; all have 0 clashes, finding the answer
+            (<strong>1591</strong>) in a few milliseconds.
+          </p>
+        </section>
 
-  <h3>Benchmarks</h3>
-  <p>
-    Very curious about the benchmarks for part 2, so let's have at it:
-  </p>
+        <h3>Benchmarks</h3>
+        <p>
+          Very curious about the benchmarks for part 2, so let's have at it:
+        </p>
 
-  <table>
-  <caption>Benchmarks of my solutions vs. that of the LLM.</caption>
-    <thead>
-    <tr>
-        <th scope="col">Solution</th>
-        <th scope="col">Min</th>
-        <th scope="col">Median</th>
-        <th scope="col">Mean</th>
-    </tr>
-    </thead>
-    <tbody>
-    <tr>
-        <th scope="row">Petri part 1</th>
-        <td>258.21 us</td>
-        <td>276.08 us</td>
-        <td>292.56 us</td>
-    </tr>
-    <tr>
-        <th scope="row">LLM part 1</th>
-        <td>258.21 us</td>
-        <td>270.46 us</td>
-        <td>280.37 us</td>
-    </tr>
-    <tr>
-        <th scope="row">Petri part 2</th>
-        <td>1.26 ms</td>
-        <td>1.29 ms</td>
-        <td>1.30 ms</td>
-    </tr>
-    <tr>
-	<th scope="row">LLM part 2</th>
-        <td>26.99 ms</td>
-        <td>27.63 ms</td>
-        <td>27.77 ms</td>
-    </tr>
-    </tbody>
-</table>
+        <table>
+          <caption>
+            Benchmarks of my solutions vs. that of the LLM.
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">Solution</th>
+              <th scope="col">Min</th>
+              <th scope="col">Median</th>
+              <th scope="col">Mean</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Petri part 1</th>
+              <td>258.21 us</td>
+              <td>276.08 us</td>
+              <td>292.56 us</td>
+            </tr>
+            <tr>
+              <th scope="row">LLM part 1</th>
+              <td>258.21 us</td>
+              <td>270.46 us</td>
+              <td>280.37 us</td>
+            </tr>
+            <tr>
+              <th scope="row">Petri part 2</th>
+              <td>1.26 ms</td>
+              <td>1.29 ms</td>
+              <td>1.30 ms</td>
+            </tr>
+            <tr>
+              <th scope="row">LLM part 2</th>
+              <td>26.99 ms</td>
+              <td>27.63 ms</td>
+              <td>27.77 ms</td>
+            </tr>
+          </tbody>
+        </table>
 
-<p>
-  Part 1s are identical. Not suprised, basically the same solution. Part 2, things get a little strange. On paper here my solution is 21x faster. But I think that's due to my sequence length be relatively short (the answer was 1591). I think if the sequence length ended up being really long, like 19999, then the LLM's constant-time solution would have outperformed it. So make of that what you will I guess.
-</p>
-<p>
-
-</p>
+        <p>
+          Part 1s are identical. Not suprised, basically the same solution. Part
+          2, things get a little strange. On paper here my solution is 21x
+          faster. But I think that's due to my sequence length be relatively
+          short (the answer was 1591). I think if the sequence length ended up
+          being really long, like 19999, then the LLM's constant-time solution
+          would have outperformed it. So make of that what you will I guess.
+        </p>
+        <p></p>
       </article>
     </main>
   </body>

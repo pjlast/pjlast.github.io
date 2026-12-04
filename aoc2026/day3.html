@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8">
@@ -16,32 +16,43 @@
 
     <main>
       <article>
-      <h1>Advent of Code 2026 - Day 3</h1>
+        <h1>Advent of Code 2026 - Day 3</h1>
 
-      <aside>
-	      <h2>Related links</h2>
-	      <ul>
-		      <li><a href="https://adventofcode.com/2026/day/3">Advent of Code 2026 - Day 3</a></li>
-	      </ul>
-      </aside>
+        <aside>
+          <h2>Related links</h2>
+          <ul>
+            <li>
+              <a href="https://adventofcode.com/2026/day/3"
+                >Advent of Code 2026 - Day 3</a
+              >
+            </li>
+          </ul>
+        </aside>
 
-      <h2>Part 1</h2>
+        <h2>Part 1</h2>
 
-      <p>
-        Day 3 contains a grid map as input, which is never a good sign. TL;DR is that we want to count squares, including nested squares. So this map:
-      </p>
+        <p>
+          Day 3 contains a grid map as input, which is never a good sign. TL;DR
+          is that we want to count squares, including nested squares. So this
+          map:
+        </p>
 
-      <pre><code>#.#.#
+        <pre><code>#.#.#
 .....
 #.#.#
 .....
 #.#.#</code></pre>
 
-      <p>
-      contains 5 squares. 4 small ones and 1 big one surrounding them all. My strategy is as follows: Iterate over the map, and every time we encounter a tree (the <code>#</code> symbols are supposedly trees) we stop and scan to the right until the end of the row. Every time we encounter a tree, we take that distance and complete the coordinates for the rest of the square, and we check if all 4 corners have trees.
-      </p>
+        <p>
+          contains 5 squares. 4 small ones and 1 big one surrounding them all.
+          My strategy is as follows: Iterate over the map, and every time we
+          encounter a tree (the <code>#</code> symbols are supposedly trees) we
+          stop and scan to the right until the end of the row. Every time we
+          encounter a tree, we take that distance and complete the coordinates
+          for the rest of the square, and we check if all 4 corners have trees.
+        </p>
 
-      <pre><code>bool check_square(int map[141][141], int row, int top_left, int top_right) {
+        <pre><code>bool check_square(int map[141][141], int row, int top_left, int top_right) {
   int distance = top_right - top_left;
   if (row + distance > 140) {
     return false;
@@ -70,26 +81,32 @@ int count_squares(int map[141][141], int start_row, int start_col) {
   return num_squares;
 }</code></pre>
 
-      <p>
-      <code>count_squares</code> counts the number of squares that has a upper left corner at the given starting position. It iterates to the right, and if it finds another tree it calls <code>check_square</code> to see if there are two more trees in the other corners.
-      </p>
+        <p>
+          <code>count_squares</code> counts the number of squares that has a
+          upper left corner at the given starting position. It iterates to the
+          right, and if it finds another tree it calls
+          <code>check_square</code> to see if there are two more trees in the
+          other corners.
+        </p>
 
-      <p>
-        That's basically the entire solution: we just call <code>count_squares</code> whenever we encounter a tree:
-      </p>
+        <p>
+          That's basically the entire solution: we just call
+          <code>count_squares</code> whenever we encounter a tree:
+        </p>
 
-      <pre><code>int total = 0;
+        <pre><code>int total = 0;
 for (int i = 0; i < 141; i++)
   for (int j = 0; j < 141; j++)
     if (map[i][j] == 1) total += count_squares(map, i, j);</code></pre>
 
-      <h2>Part 2</h2>
+        <h2>Part 2</h2>
 
-      <p>
-        Alright basically the same task, except the squares can be rotated (╥﹏╥). So this map now contains 6 squares:
-      </p>
+        <p>
+          Alright basically the same task, except the squares can be rotated
+          (╥﹏╥). So this map now contains 6 squares:
+        </p>
 
-      <pre><code>..#....
+        <pre><code>..#....
 ....#..
 .#....#
 ...#...
@@ -97,12 +114,21 @@ for (int i = 0; i < 141; i++)
 ..#....
 ....#..</code></pre>
 
-      <p>Going to be honest, I briefly considered just not doing part 2 here. But after a brief think I realized it's not so bad.</p>
+        <p>
+          Going to be honest, I briefly considered just not doing part 2 here.
+          But after a brief think I realized it's not so bad.
+        </p>
 
-      <p>Our strategy remains largely the same, but the way we check for the next corner of the square changes. We assume we'll always hit the top-most corner of a square (for an unrotated square, this is the top-left corner). The next corner we want to find is the first one in a clockwise direction. So in the above example, if we hit corner 1, we want to find corner 2:
-      </p>
+        <p>
+          Our strategy remains largely the same, but the way we check for the
+          next corner of the square changes. We assume we'll always hit the
+          top-most corner of a square (for an unrotated square, this is the
+          top-left corner). The next corner we want to find is the first one in
+          a clockwise direction. So in the above example, if we hit corner 1, we
+          want to find corner 2:
+        </p>
 
-      <pre><code>..1....
+        <pre><code>..1....
 ....2..
 .4....#
 ...3...
@@ -110,11 +136,18 @@ for (int i = 0; i < 141; i++)
 ..#....
 ....#..</code></pre>
 
-      <p>Corner 2 will either be on the same line as corner 1, or it will be to the bottom and to the right. Never directly below, because then we're on the right-hand edge of a square, meaning we're starting at corner 2, not corner 1.</p>
-      <p>Once we have the second corner, we can calculate the coordinates for the other two corners:
-      </p>
+        <p>
+          Corner 2 will either be on the same line as corner 1, or it will be to
+          the bottom and to the right. Never directly below, because then we're
+          on the right-hand edge of a square, meaning we're starting at corner
+          2, not corner 1.
+        </p>
+        <p>
+          Once we have the second corner, we can calculate the coordinates for
+          the other two corners:
+        </p>
 
-      <pre><code>int distance_y = next.row - start.row;
+        <pre><code>int distance_y = next.row - start.row;
 int distance_x = next.col - start.col;
 
 Point point3 = {
@@ -126,22 +159,26 @@ Point point4 = {
   .col = point3.col - distance_x,
 };</code></pre>
 
-      <p>Here I just made a <code>Point</code> struct to make things a bit easier. Then we do the regular square checking, just being sure to do some bounds checking beforehand, since we can go off-grid now:</p>
+        <p>
+          Here I just made a <code>Point</code> struct to make things a bit
+          easier. Then we do the regular square checking, just being sure to do
+          some bounds checking beforehand, since we can go off-grid now:
+        </p>
 
-	<pre><code>if (point3.row > (NUM_ROWS - 1) || point3.row < 0) return false;
+        <pre><code>if (point3.row > (NUM_ROWS - 1) || point3.row < 0) return false;
 if (point3.col > (NUM_COLS - 1) || point3.col < 0) return false;
 if (point4.row > (NUM_ROWS - 1) || point4.row < 0) return false;
 if (point4.col > (NUM_COLS - 1) || point4.col < 0) return false;
 
 return map[point3.row][point3.col] == 1 && map[point4.row][point4.col] == 1;</code></pre>
 
-	<p>The rest remains the same.</p>
+        <p>The rest remains the same.</p>
 
-	<h2>LLM Solution</h2>
-      
-      <figure>
-	      <figcaption>LLM solution to part 1</figcaption>
-	<pre><code>#include &ltcstddef>
+        <h2>LLM Solution</h2>
+
+        <figure>
+          <figcaption>LLM solution to part 1</figcaption>
+          <pre><code>#include &ltcstddef>
 #include &ltcstdint>
 #include &ltfstream>
 #include &ltiostream>
@@ -205,11 +242,11 @@ int main(int argc, char* argv[]) {
     std::cout << count_squares(grid) << '\n';
     return 0;
 }</code></pre>
-      </figure>
+        </figure>
 
-      <figure>
-	      <figcaption>LLM solution to part 2</figcaption>
-	<pre><code>#include &ltalgorithm>
+        <figure>
+          <figcaption>LLM solution to part 2</figcaption>
+          <pre><code>#include &ltalgorithm>
 #include &ltcstddef>
 #include &ltcstdint>
 #include &ltfstream>
@@ -228,7 +265,7 @@ std::int64_t count_squares(const std::vector&ltstd::string>& grid) {
     const int rows = static_cast&ltint>(grid.size());
     int cols = 0;
     for (const std::string& row : grid) {
-        cols = std::max(cols, static_cast<int>(row.size()));
+        cols = std::max(cols, static_cast&ltint>(row.size()));
     }
     if (rows < 2 || cols < 2) {
         return 0;
@@ -311,65 +348,92 @@ int main(int argc, char* argv[]) {
     std::cout << count_squares(grid) << '\n';
     return 0;
 }</code></pre>
-      </figure>
+        </figure>
 
-      <p>
-        Part 1 is the same solution as mine, just slightly less readable in my opinion. But maybe that is the key to more idiomatic C++? But it does the same rightward scan and then completing and checking the square thing.
-      </p>
+        <p>
+          Part 1 is the same solution as mine, just slightly less readable in my
+          opinion. But maybe that is the key to more idiomatic C++? But it does
+          the same rightward scan and then completing and checking the square
+          thing.
+        </p>
 
-      <p>
-        For part 2 it defined the same <code>Point</code> struct I did, which is nice to see. The code is quite a mouthful, but based on the comment it provided here:
-      </p>
+        <p>
+          For part 2 it defined the same <code>Point</code> struct I did, which
+          is nice to see. The code is quite a mouthful, but based on the comment
+          it provided here:
+        </p>
 
-      <pre><code>    // Every lattice square has a unique top-most (tie-broken by left-most) vertex A = (r1, c1),
+        <pre><code>    // Every lattice square has a unique top-most (tie-broken by left-most) vertex A = (r1, c1),
     // and a unique clockwise-adjacent vertex B = (r2, c2) with dr = r2 - r1 >= 0 and dc = c2 - c1 > 0.
     // The remaining two vertices are D = (r1 + dc, c1 - dr) and C = (r2 + dc, c2 - dr).</code></pre>
 
-      <p>We can deduce that it's basically the same solution I did. It idenfities the start of a square by the top-most point, or in the case where it's unrotated, the top-left point.</p>
+        <p>
+          We can deduce that it's basically the same solution I did. It
+          idenfities the start of a square by the top-most point, or in the case
+          where it's unrotated, the top-left point.
+        </p>
 
-      <p>Since the approaches are basically the same, I don't care much for benchmarks. I suspect Gemini will win here because it's doing some early-stopping in the iterations that I didn't bother with (I did think about adding it, but just didn't feel like it. Which is a point for the LLM I guess: it never doesn't feel like it). But we'll do them anyways:</p>
+        <p>
+          Since the approaches are basically the same, I don't care much for
+          benchmarks. I suspect Gemini will win here because it's doing some
+          early-stopping in the iterations that I didn't bother with (I did
+          think about adding it, but just didn't feel like it. Which is a point
+          for the LLM I guess: it never doesn't feel like it). But we'll do them
+          anyways:
+        </p>
 
-<table>
-  <caption>Benchmarks of my solutions vs. that of the LLM.</caption>
-  <thead>
-    <tr>
-        <th scope="col">Solution</th>
-        <th scope="col">Min</th>
-        <th scope="col">Median</th>
-        <th scope="col">Mean</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-        <th scope="row">Petri part 1</th>
-        <td>106.17 us</td>
-        <td>120.25 us</td>
-        <td>128.34 us</td>
-    </tr>
-    <tr>
-        <th scope="row">LLM part 1</th>
-        <td>74.42 us</td>
-        <td>83.77 us</td>
-        <td>90.29 us</td>
-    </tr>
-    <tr>
-        <th scope="row">Petri part 2</th>
-        <td>3545.00 us</td>
-        <td>3677.58 us</td>
-        <td>3694.17 us</td>
-    </tr>
-    <tr>
-        <th scope="row">LLM part 2</th>
-        <td>1313.83 us</td>
-        <td>1373.94 us</td>
-        <td>1386.89 us</td>
-    </tr>
-  </tbody>
-</table>
+        <table>
+          <caption>
+            Benchmarks of my solutions vs. that of the LLM.
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">Solution</th>
+              <th scope="col">Min</th>
+              <th scope="col">Median</th>
+              <th scope="col">Mean</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Petri part 1</th>
+              <td>106.17 us</td>
+              <td>120.25 us</td>
+              <td>128.34 us</td>
+            </tr>
+            <tr>
+              <th scope="row">LLM part 1</th>
+              <td>74.42 us</td>
+              <td>83.77 us</td>
+              <td>90.29 us</td>
+            </tr>
+            <tr>
+              <th scope="row">Petri part 2</th>
+              <td>3545.00 us</td>
+              <td>3677.58 us</td>
+              <td>3694.17 us</td>
+            </tr>
+            <tr>
+              <th scope="row">LLM part 2</th>
+              <td>1313.83 us</td>
+              <td>1373.94 us</td>
+              <td>1386.89 us</td>
+            </tr>
+          </tbody>
+        </table>
 
-<p>As expected, LLM wins. It gave the reason I suspected: early stopping and not running checks on things we know are going to be out of bounds.</p>
+        <p>
+          As expected, LLM wins. It gave the reason I suspected: early stopping
+          and not running checks on things we know are going to be out of
+          bounds.
+        </p>
 
-      <p>I must say, so far not a fan of the code Gemini 4 Neon is producing here. It obviously works, but reading the code and trying to decipher what it's doing is not a particularly pleasant exercise. I could also just be biased towards my own code.</p>
+        <p>
+          I must say, so far not a fan of the code Gemini 4 Neon is producing
+          here. It obviously works, but reading the code and trying to decipher
+          what it's doing is not a particularly pleasant exercise. I could also
+          just be biased towards my own code.
+        </p>
       </article>
     </main>
   </body>

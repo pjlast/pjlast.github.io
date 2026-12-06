@@ -32,30 +32,39 @@
         <blockquote cite="https://adventofcode.com/2026/day/5">
           In one room, a group of Elves is struggling to operate what appears to
           be a normal microwave.
-	  <br />
-	  As you approach, you discover that the Elves
-          are just trying to figure out how to input the appropriate cook time
-          for their lunch. Once you're close enough to read the button labels,
-          you immediately realize the problem: this isn't actually a normal
-          microwave at all. It's a
+          <br>
+          As you approach, you discover that the Elves are just trying to figure
+          out how to input the appropriate cook time for their lunch. Once
+          you're close enough to read the button labels, you immediately realize
+          the problem: this isn't actually a normal microwave at all. It's a
           <strong>fancy microwave</strong>.
         </blockquote>
 
         <h2>Part 1</h2>
 
         <p>
-	  Looking at the input, it's quite short. We're given 9 possible buttons that can be pressed on the microwave. We want to calculate all the different numbers than can be reached by pressing at most three buttons. We could build a parser and parse the different commands, but with only 9 buttons I might as well hardcode them.
+          Looking at the input, it's quite short. We're given 9 possible buttons
+          that can be pressed on the microwave. We want to calculate all the
+          different numbers than can be reached by pressing at most three
+          buttons. We could build a parser and parse the different commands, but
+          with only 9 buttons I might as well hardcode them.
         </p>
 
-	<p>
-	  My specific input has the following buttons: <code>[*5] [*6] [1] [oct] [0->8] [bksp] [7] [/3] [1->9]</code>. So I'm thinking 9 functions that take a number as input and gives a number as output. And then we write a function that generates all possible 3-or-lower-button combinations, and just calculate the results.
-	</p>
+        <p>
+          My specific input has the following buttons:
+          <code>[*5] [*6] [1] [oct] [0->8] [bksp] [7] [/3] [1->9]</code>. So I'm
+          thinking 9 functions that take a number as input and gives a number as
+          output. And then we write a function that generates all possible
+          3-or-lower-button combinations, and just calculate the results.
+        </p>
 
-	<p>
-	  I added an extra "button" that's just "no button pressed", to make the generation of the permutations easier, and then we can just generate them in a simple nested loop:
-	</p>
+        <p>
+          I added an extra "button" that's just "no button pressed", to make the
+          generation of the permutations easier, and then we can just generate
+          them in a simple nested loop:
+        </p>
 
-	<pre><code>int button_options[10] = {-1, 0, 1, 2, 3, 4, 5, 6, 7, 8};
+        <pre><code>int button_options[10] = {-1, 0, 1, 2, 3, 4, 5, 6, 7, 8};
 
 	// We have ten options to choose from, and we need to choose three,
 	// and they're repeatable. This gives us n^3 options.
@@ -72,24 +81,92 @@ for (int i = 0; i < 10; i++)
 		}</code></pre>
 
         <p>
-	  And then we just loop over all the permutations, get all the possible values, deduplicate them and sum them together.
+          And then we just loop over all the permutations, get all the possible
+          values, deduplicate them and sum them together.
         </p>
 
-	<h2>Part 2</h2>
+        <h2>Part 2</h2>
 
-	<p>
-	  Phew, for a moment there I was scared that part 2 would depend on having written a parser for part 1. But no, the list to generate is just a bit more exhaustive. They want every unique number with 4 digits or less that can be reached with any number of button presses.
-	</p>
+        <p>
+          Phew, for a moment there I was scared that part 2 would depend on
+          having written a parser for part 1. But no, the list to generate is
+          just a bit more exhaustive. They want every unique number with 4
+          digits or less that can be reached with any number of button presses.
+        </p>
 
-	<p>
-	  Here's what I'm thinking: we need a loop (and sub-loops) that'll generate a series of button presses. But we need a stop condition. One condition is if the number reaches more than 4 digits. Another stop condition is perhaps if a number starts repeating? If you hit the division button multiple times in a row, you'll eventually just have zero the whole time.
-	</p>
+        <p>
+          Here's what I'm thinking: we need a loop (and sub-loops) that'll
+          generate a series of button presses. But we need a stop condition. One
+          condition is if the number reaches more than 4 digits. Another stop
+          condition is perhaps if a number starts repeating? If you hit the
+          division button multiple times in a row, you'll eventually just have
+          zero the whole time.
+        </p>
 
-	<p>
-	  Another way to do this, I think, is to stop if we reach a number that we already had. If we already reached a number, it means we already have numbers that can be reached from that number.
-	</p>
+        <p>
+          Another way to do this, I think, is to stop if we reach a number that
+          we already had. If we already reached a number, it means we already
+          have numbers that can be reached from that number.
+        </p>
 
-	<p>To be continued...</p>
+        <p>To be continued...</p>
+
+        <img
+          src="several_hours_later.jpeg"
+          alt="Spongebob-related screen saying 'Several hours later'"
+        >
+
+        <p>
+          Went Christmas-tree hunting and somewhere during the process figured
+          out that wait this is just a search problem. Basically a maze solver,
+          except instead of being able to go up, down, left, and right, you have
+          9 actions you can take. Reaching the same number is the same as
+          tracing back over your steps, reaching a higher-than-four-digit number
+          is a dead-end. So yeah, solution is BFS/DFS. Let's try that.
+        </p>
+
+        <p>
+          Basically exact same code as before, except instead of doing the
+          permutations we create a set, and we do a recursive search like this:
+        </p>
+
+        <pre><code>const int button_options[10] = {0, 1, 2, 3, 4, 5, 6, 7, 8};
+
+std::unordered_set&ltint> set;
+
+void explore(int value, int option) {
+	int new_value = apply_function(value, option);
+	if (new_value > 9999) {
+		return;
+	}
+	if (set.contains(new_value)) {
+		return;
+	}
+	set.insert(new_value);
+
+	for (int i = 0; i < 9; i++) {
+		explore(new_value, i);
+	}
+}
+
+int main(void) {
+	for (int i = 0; i < 9; i++) {
+		explore(0, i);
+	}
+
+	int total = std::accumulate(set.begin(), set.end(), 0);
+
+	std::cout << total << std::endl;
+
+	return 0;
+}</code></pre>
+
+        <p>
+          A branch terminates once a number is greater than 9999 or if we've
+          seen the number before. Otherwise we insert the new value and then
+          press each of the microwave's buttons again. Once we've seen all the
+          possible numbers, the loop terminates and we sum everything together.
+        </p>
       </article>
     </main>
   </body>

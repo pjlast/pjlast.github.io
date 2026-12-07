@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>pjlast</title>
+    <meta name="description" content="Petri&#39;s place">
+    <link rel="stylesheet" href="../styles.css">
+  </head>
+
+  <body>
+    <header>
+      <a href="/">pjlast</a> / <a href="/aoc2026">aoc2026</a> / day6
+    </header>
+
+    <main>
+      <article>
+        <h1>Advent of Code 2026 - Day 6</h1>
+
+        <aside>
+          <h2>Related links</h2>
+          <ul>
+            <li>
+              <a href="https://adventofcode.com/2026/day/6"
+                >Advent of Code 2026 - Day 6</a
+              >
+            </li>
+          </ul>
+        </aside>
+
+        <h2>Part 1</h2>
+
+        <p>
+          I don't even know how to begin with this one. We have a bunch of
+          numbers that are connected in some way to form a square grid, and we
+          need to figure out what number is smack in the middle of the grid.
+          Now, I don't know if there's some kind of shortcut I'm not thinking of
+          yet, so in the meantime, let's see if we can reconstruct the grid
+          somehow.
+        </p>
+
+        <p>
+          The corner pieces are the lights that only have two connections. Side
+          pieces have three connections. So here's what I'm thinking: we parse
+          the file into all the different lights. We make a struct that's a
+          number and the numbers it's connected to. And then we just pick a
+          corner piece and start printing from there? We pick one of the two
+          sides, and we print to the right until we hit another corner. It
+          should untangle itself, I think, so instead of theorizing much more,
+          let's just code it.
+        </p>
+
+        <p>
+          Alright I've been trying various strategies to try and print this
+          thing row by row, and what I'm going to try and do instead is to print
+          the sides of the grid first. We pick a random corner piece first (we
+          know it's a corner piece because it only has two connections), doesn't
+          matter which, and we pick a random connection. Then we fill out one
+          side of the grid from that piece. We keep choosing the next piece that
+          only has 3 connections, meaning it is a side piece, and we finish the
+          top row. Then we do the same for the side rows and the bottom rows.
+          After that, it's only the middle pieces that remain. For the middle
+          pieces we can just iterate over and choose the pieces that match in
+          the given position.
+        </p>
+
+        <p>
+          After filling the top-most row and the left-most column, I realized
+          that's all I need. For the rest of the grid I can just iterate over
+          the lights and check if the light contains a connection to the light
+          above it and the light to the left of it. Oh and also that it's not
+          the connection to the top-left of it (since that light fulfills both
+          conditions as well. Let that loop run and woop, full grid. Had to
+          <kbd>Cmd</kbd> + <kbd>-</kbd> a few times to zoom the terminal out a
+          bit to see everything. And then I print <code>grid[20][20]</code> and
+          we have our answer :).
+        </p>
+
+        <h2>Part 2</h2>
+
+        <p>
+          For part 2 we need to rotate the grid until three IDs are in a certain
+          position. I don't think we need to check the coordinates of all three
+          IDs, if one of them are correct all should be correct, I think. So
+          here's what I'm going to do: Find the coordinates of one of these IDs,
+          figure out the transform that needs to be applied, then find the
+          coordiantes for ID 2026, and apply the transform to that coordinate.
+        </p>
+
+        <p>
+          So after starting to work on the problem I realized the coordinates
+          aren't only rotated, their translated as well. So I looked at the
+          required coordinates for ID 1 and 3: 47,30 and 56,35. So when oriented
+          correctly, ID 3 is 9 rows below ID 1, and 5 columns to the right. So
+          when iterating over the grid, I did the regular ol' i,j from 0 to 40
+          (my grid length was 41). I checked if ID 1 and 3 was apart like
+          described above, and if not, I changed the grid checking to
+          grid[i][40-j] and grid[40-i][j]. Just iterating through the different
+          options of rotating the grid until it lined up. Then I calculated the
+          offsets, applied it to the coordinates of ID 2026 and got the answer!
+        </p>
+
+        <p>
+          Not particularly "programmatic" on this one. I'm sure I could've
+          written a function that tries the orientations until one fits, or
+          maybe even calculates the orientation based on some math. But
+          sometimes, when the problem space is small, I just shut down my brain
+          and brute force it.
+        </p>
+      </article>
+    </main>
+  </body>
+</html>

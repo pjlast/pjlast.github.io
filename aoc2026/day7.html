@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>pjlast</title>
+    <meta name="description" content="Petri&#39;s place">
+    <link rel="stylesheet" href="../styles.css">
+  </head>
+
+  <body>
+    <header>
+      <a href="/">pjlast</a> / <a href="/aoc2026">aoc2026</a> / day7
+    </header>
+
+    <main>
+      <article>
+        <h1>Advent of Code 2026 - Day 7</h1>
+
+        <aside>
+          <h2>Related links</h2>
+          <ul>
+            <li>
+              <a href="https://adventofcode.com/2026/day/7"
+                >Advent of Code 2026 - Day 7</a
+              >
+            </li>
+          </ul>
+        </aside>
+
+        <h2>Part 1</h2>
+
+        <p>
+          For day 7 we need to find the coordinates of a shovel. However, the
+          instruction list only gives us information of coordinates of certain
+          things in relation to other things, with occasional actual
+          coordinates. The info looks as follows:
+        </p>
+
+        <pre><code>RGFVWG is between RRDWDR and QMF
+KP is +145,-39 from SWSQBG
+SVTQ is -136,+180 from THHKB
+RSGN is at 18679,16989
+...</code></pre>
+
+        <p>
+          I think for this one I want to write a parser. There are three kinds
+          of statements here:
+        </p>
+
+        <ul>
+          <li>A is at 123,456</li>
+          <li>A is +123,-456 from B</li>
+          <li>A is at 123,456</li>
+        </ul>
+
+        <p>
+          So apart from the "A is at 123,456" style statement, everything is
+          relevant to other points. We need to find the coordinates of
+          <code>SHOVEL</code>. So here's what I'm thinking: we write a parser
+          that parses these three kinds of statements. Then we start at
+          <code>SHOVEL</code> and recursively work our way back. The terminating
+          factor for the recursion is a point with known coordinates.
+        </p>
+
+        <p>
+          I did not write a particularly beautiful parser. It looks something
+          like this:
+        </p>
+
+        <pre><code>
+	std::vector&ltIdentifier> identifiers;
+
+	std::string line;
+	while (std::getline(file, line)) {
+		size_t i = 0;
+
+		// Parse identifier
+		while(line[i] != ' ') {
+			i++;
+		}
+		std::string identifier = line.substr(0, i);
+
+		// Next we need to figure out what kind of statement it is
+		if (line.contains("is between")) {
+			// Skip the "is between"
+			i += 12;
+			size_t ident_start = i;
+			while (line[i] != ' ') {
+				i++;
+			}
+			std::string child1 = line.substr(ident_start, i - ident_start);
+			// Skip the "and"
+			i += 5;
+			// Last ident is just the rest of the line
+			std::string child2 = line.substr(i, line.size() - i);
+
+			identifiers.emplace_back(Identifier{
+					.identifier = identifier,
+					.statement = Is_Between {
+						.child1 = child1,
+						.child2 = child2,
+					},
+					});
+		}
+	// ...</code></pre>
+
+        <p>
+          We parse lines based on keywords that the line contains. And we put
+          the resulting structure in a vector. Using
+          <code>std::variant</code> here for the tagged union:
+        </p>
+
+        <pre><code>typedef struct {
+	std::string child1;
+	std::string child2;
+} Is_Between;
+
+typedef struct {
+	int x_offset;
+	int y_offset;
+	std::string target;
+} Is_From;
+
+typedef struct {
+	int x;
+	int y;
+} Is_At;
+
+using Statement = std::variant&ltIs_Between, Is_From, Is_At>;</code></pre>
+
+        <p>
+          And then once we have everything parsed, we resolve it recursively
+          like this:
+        </p>
+
+        <pre><code>Is_At resolve_identifier(std::string identifier, std::vector&ltIdentifier> idents) {
+	for (int i = 0; i < idents.size(); i++) {
+		if (idents[i].identifier == identifier) {
+			if (auto* id = std::get_if&ltIs_At>(&idents[i].statement)) {
+				return *id;
+			}
+			if (auto* id = std::get_if&ltIs_From>(&idents[i].statement)) {
+				Is_At target = resolve_identifier(id->target, idents);
+				return Is_At {
+					.x = target.x + id->x_offset,
+					.y = target.y + id->y_offset,
+				};
+			}
+			if (auto* id = std::get_if&ltIs_Between>(&idents[i].statement)) {
+				Is_At child1 = resolve_identifier(id->child1, idents);
+				Is_At child2 = resolve_identifier(id->child2, idents);
+				return Is_At {
+					.x = (child1.x + child2.x) / 2,
+					.y = (child1.y + child2.y) / 2,
+				};
+			}
+		}
+	}
+
+	return {};
+}</code></pre>
+
+        <p>
+          Not the prettiest code but it gets the job done. If we hit an
+          <code>Is_At</code> we just return that, otherwise we calculate the
+          coordinates of the identifier from the coordinates of its children.
+          Somewhere in the stack it'll hit an <code>Is_At</code> and cascade the
+          answers all the way back up to <code>SHOVEL</code>.
+        </p>
+
+        <h2>Part 2</h2>
+
+        <p>
+          Part 2 requires us to find the coordinates of <code>X</code> instead
+          of <code>SHOVEL</code>. I first tried just changing the code so we
+          resolve for <code>X</code> instead, but it seems like we can no longer
+          assume that a location will have a clear mark. A position can now be
+          implied by another position. In my case there's an entry:
+          <code>DPKR is +323,-99 from X</code>, and that's the only mention of
+          <code>X</code> in our input. And it doesn't stop there, some of the
+          other identifiers only have implied relations as well.
+        </p>
+
+        <p>
+          This might be the first one where I don't finish part 2, simply
+          because I don't have the time. What I'd want to do here is adjust the
+          parser so that we not only decode the main statement, but also store
+          the implied relationships (if X is 123,456 away from Y, it means Y is
+          -123,-456 away from X). Not sure what the exact data structure would
+          be here, since each point could have multiple relations then. When
+          resolving we would have to try and resolve each of them, I expect
+          there to be quite a few dead-ends.
+        </p>
+      </article>
+    </main>
+  </body>
+</html>

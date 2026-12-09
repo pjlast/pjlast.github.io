@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>pjlast</title>
+    <meta name="description" content="Petri&#39;s place">
+    <link rel="stylesheet" href="../styles.css">
+  </head>
+
+  <body>
+    <header>
+      <a href="/">pjlast</a> / <a href="/aoc2026">aoc2026</a> / day8
+    </header>
+
+    <main>
+      <article>
+        <h1>Advent of Code 2026 - Day 8</h1>
+
+        <aside>
+          <h2>Related links</h2>
+          <ul>
+            <li>
+              <a href="https://adventofcode.com/2026/day/8"
+                >Advent of Code 2026 - Day 8</a
+              >
+            </li>
+          </ul>
+        </aside>
+
+        <h2>Part 1</h2>
+
+        <p>
+          Day 8 part 1 is a quick one, I can just drop the entire program here:
+        </p>
+
+        <pre><code>#include &ltiostream>
+
+int main(void) {
+	char seed[3344] = {};
+	int i = 0;
+	for (auto c : "rdjqmwtp") {
+		seed[i] = c;
+		i++;
+	}
+	int password_start = 1672;
+	int password_length = 16;
+	int minimum_seed_length = password_start + password_length;
+
+	int current_seed_length = 8;
+	int n = 1;
+	while (current_seed_length < minimum_seed_length) {
+		for (int i = 0; i < n; i++) {
+			seed[current_seed_length + i] = seed[n - 1 + n - 1 - i];
+		}
+		current_seed_length += n;
+
+		n += 1;
+	}
+
+	for (int i = 0; i < password_length; i++) {
+		std::cout << seed[password_start - 1 + i];
+	}
+	std::cout << std::endl;
+
+	return 0;
+}</code></pre>
+
+        <p>
+          I create a character array that's just an arbitrary size that I think
+          should be big enough to hold the final output. And then we just expand
+          the string according to the rules until it's long enough to contain
+          the password we need, and then we just read it. That's it.
+        </p>
+
+	<h2>Part 2</h2>
+
+	<p>
+	  Part 2 throws a spanner in the works and makes the resulting string too large to fit into memory. I think the solution to this is quite straightforward: you simply don't keep the entire string. Because the next part of the string always starts at character N, we don't actually need anything before N. So after copying the first character to the end of the string, we can just drop it. Then after copying the next 2 characters from the start, we can just drop them. This should keep things small enough to fit into memory. I just don't have the time to implement it right now, so I'll leave this here as a theory, and then maybe at the end of this AOC I'll give it a shot.
+	</p>
+      </article>
+    </main>
+  </body>
+</html>

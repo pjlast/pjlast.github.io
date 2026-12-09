@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>pjlast</title>
+    <meta name="description" content="Petri&#39;s place">
+    <link rel="stylesheet" href="../styles.css">
+  </head>
+
+  <body>
+    <header>
+      <a href="/">pjlast</a> / <a href="/aoc2026">aoc2026</a> / day9
+    </header>
+
+    <main>
+      <article>
+        <h1>Advent of Code 2026 - Day 9</h1>
+
+        <aside>
+          <h2>Related links</h2>
+          <ul>
+            <li>
+              <a href="https://adventofcode.com/2026/day/9"
+                >Advent of Code 2026 - Day 9</a
+              >
+            </li>
+          </ul>
+        </aside>
+
+        <h2>Part 1</h2>
+
+        <p>
+          Gotta fill in missing parts of a grid for this one. I don't actually
+          have anything interesting to say or note here, this one's an
+          exhaustive exercise. You have to find every combination of surrounding
+          tiles that forces the current tile to be something. Here are some
+          example code snippets of how I ended up doing this (not pretty code):
+        </p>
+
+        <pre><code>
+	char check_left(char mainboard[BOARD_HEIGHT][BOARD_WIDTH], size_t pos_y, size_t pos_x) {
+	if (pos_x == 0) return 'X';
+	if (mainboard[pos_y][pos_x - 1] == '#') return 'X';
+	if (mainboard[pos_y][pos_x - 1] == '|') return 'X';
+	if (mainboard[pos_y][pos_x - 1] == '7') return 'X';
+	if (mainboard[pos_y][pos_x - 1] == 'J') return 'X';
+	if (mainboard[pos_y][pos_x - 1] == '-') return 'O';
+	if (mainboard[pos_y][pos_x - 1] == 'F') return 'O';
+	if (mainboard[pos_y][pos_x - 1] == 'L') return 'O';
+	return '.';
+}
+	</code></pre>
+
+        <p>
+          So basically if there's a blockage that a wire wouldn't be able to
+          connect to in that direction, I return <code>'X'</code>. If a wire
+          would be able to connect in that direction (in this case to the left),
+          I return <code>'O'</code>. Otherwise it's unknown and I return
+          <code>'.'</code>. There's a function like this for each direction.
+        </p>
+
+        <p>
+          Then I just set up the cases where we can deduce what something should
+          be, for example:
+        </p>
+
+        <pre><code>if (check_up(mainboard, i, j) == 'X' && check_left(mainboard, i, j) == 'X') {
+  mainboard[i][j] = 'F';
+  updated = true;
+}</code></pre>
+
+        <p>
+          In this case, if both up and to the left can't be connected to, it has
+          to be a corner piece, and in this case the corner piece
+          <code>'F'</code>. There ended up being about 16 of these cases in
+          total.
+        </p>
+
+        <h2>Part 2</h2>
+
+        <p>
+          Part 2 you need to complete the entire circuit board, not just the
+          parts you're certain about, and it has to form one continuous line.
+          Not yet sure how to approach this one, I'll see if I have time to
+          return to it after AOC is done and I have some more time.
+        </p>
+      </article>
+    </main>
+  </body>
+</html>

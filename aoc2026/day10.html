@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>pjlast</title>
+    <meta name="description" content="Petri&#39;s place">
+    <link rel="stylesheet" href="../styles.css">
+  </head>
+
+  <body>
+    <header>
+      <a href="/">pjlast</a> / <a href="/aoc2026">aoc2026</a> / day10
+    </header>
+
+    <main>
+      <article>
+        <h1>Advent of Code 2026 - Day 10</h1>
+
+        <aside>
+          <h2>Related links</h2>
+          <ul>
+            <li>
+              <a href="https://adventofcode.com/2026/day/10"
+                >Advent of Code 2026 - Day 10</a
+              >
+            </li>
+          </ul>
+        </aside>
+
+        <h2>Part 1</h2>
+
+        <p>
+          Seems like part 1 should be solvable by a good ol' BFS on the maze.
+          There's more than one robot in a maze, but it doesn't look like
+          their paths can overlap, so I'm going to pretend like that's not a
+          possibility and see what happens. And if part 1 is BFS I can only
+          assume that part 2 is A*, which I've never actually done before, so
+          we'll burn that bridge when we get there.
+        </p>
+
+        <p>
+          BFS is a fairly standard implementation. We give it a starting point
+          and what we consider to be end points, and it spreads outward, keeping
+          track of how many steps it took to get to every given position. I'll
+          throw the code for the main search down here:
+        </p>
+
+        <pre><code>int bfs(const std::vector&ltstd::string>& maze, std::pair&ltint, int> start) {
+    const int rows = static_cast&ltint>(maze.size());
+    const int cols = static_cast&ltint>(maze[0].size());
+
+    std::vector&ltstd::vector&ltint>> dist(rows, std::vector&ltint>(cols, -1));
+    std::queue&ltstd::pair&ltint, int>> q;
+
+    dist[start.first][start.second] = 0;
+    q.push(start);
+
+    constexpr std::array&ltstd::pair&ltint, int>, 4> dirs = {{
+        {-1, 0}, {1, 0}, {0, -1}, {0, 1}
+    }};
+
+    while (!q.empty()) {
+        auto [r, c] = q.front();
+        q.pop();
+
+        if (maze[r][c] == 'S') {
+            return dist[r][c];
+        }
+
+        for (auto [dr, dc] : dirs) {
+            int nr = r + dr;
+            int nc = c + dc;
+
+            if (nr < 0 || nr >= rows || nc < 0 || nc >= cols) continue;
+            if (maze[nr][nc] == '#') continue;
+            if (dist[nr][nc] != -1) continue;
+
+            dist[nr][nc] = dist[r][c] + 1;
+            q.emplace(nr, nc);
+        }
+    }
+
+    return -1;
+}</pre></code>
+
+        <p>
+          Just do that for each robot in each maze and voila.
+        </p>
+
+        <h2>Part 2</h2>
+
+        <p>
+          Alright for part 2 all the robots move together, and they all need
+          to be at the shelter at the same time. This is a bit tricky since
+          robots probably need to get stuck on walls and stuff. And now the
+          problem space explodes since each position is a coordinate of each
+          of the robots, and they can double-back (although we probably still
+          only care about every unique position). And yeah this means A*, not
+          BFS. BFS will explode. Queue training montage while I research.
+        </p>
+      </article>
+    </main>
+  </body>
+</html>

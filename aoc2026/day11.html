@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>pjlast</title>
+    <meta name="description" content="Petri&#39;s place">
+    <link rel="stylesheet" href="../styles.css">
+  </head>
+
+  <body>
+    <header>
+      <a href="/">pjlast</a> / <a href="/aoc2026">aoc2026</a> / day11
+    </header>
+
+    <main>
+      <article>
+        <h1>Advent of Code 2026 - Day 11</h1>
+
+        <aside>
+          <h2>Related links</h2>
+          <ul>
+            <li>
+              <a href="https://adventofcode.com/2026/day/11"
+                >Advent of Code 2026 - Day 11</a
+              >
+            </li>
+          </ul>
+        </aside>
+
+        <h2>Part 1</h2>
+
+        <p>
+          Part 1 involves writing another tiny parser again. I say parser,
+          but there are only a handful of valid statements, so I just do
+          basic string comparisons to figure out what kind of statement
+          it is and then parse the substrings. It's not particularly efficient
+          but it gets the job done:
+        </p>
+
+        <pre><code>
+        // We can just skip the "acc = " part
+        size_t index = 6;
+        line = line.substr(index, line.size() - index);
+
+        // This is a "acc + " line
+        if (line.substr(0, 3) == "acc") {
+            // Skip the "acc + " part
+            size_t start_index = 6;
+            size_t number_size = 0;
+            while (start_index + number_size < line.size() && line[start_index + number_size] != ' ') {
+                number_size++;
+            }
+            long long number = std::stoll(line.substr(start_index, number_size));
+            // The rest...
+        </code></pre>
+
+        <p>
+          Just a snippet but you get the idea. And then we just apply the
+          operation to the accumulator.
+        </p>
+
+        <h2>Part 2</h2>
+
+        <p>
+          Part 2 seems simple at first, but it's the classic Advent of Code
+          big numbers = big problem kind of thing. First I tried running it
+          in a loop, testing every integer from <code>INT_MIN</code> to
+          <code>INT_MAX</code> and seeing if the result is 2026. This runs
+          too long (obviously) and I'm parsing the input file every time.
+          So I separated it out and parsed a list of operations only once
+          and stored it in a vector of structs:
+        </p>
+
+        <pre><code>struct Operation {
+  long long number;
+  bool add_to_acc;
+  bool if_condition;
+  bool greater_than;
+  long long comp_num;
+};</code></pre>
+
+        <p>
+          So now we can just parse the entire thing once and then apply the
+          operation according to the struct. However, this still took forever.
+          Then I tried working backwards from the answer 2026, reading the ops
+          in reverse and branching when I need to. But then operations on the
+          <code>unordered_map</code> start taking ridiculously long the moment
+          there's a lot of elements in there.
+        </p>
+
+        <p>
+          So not sure what the correct method is here yet. I can probably let it
+          run over night and hope for the best, but that also doesn't
+          <strong>really</strong> feel like I've solved it. Maybe I think of
+          something later.
+        </p>
+      </article>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>pjlast</title>
+    <meta name="description" content="Petri&#39;s place">
+    <link rel="stylesheet" href="../styles.css">
+  </head>
+
+  <body>
+    <header>
+      <a href="/">pjlast</a> / <a href="/aoc2026">aoc2026</a> / day12
+    </header>
+
+    <main>
+      <article>
+        <h1>Advent of Code 2026 - Day 12</h1>
+
+        <aside>
+          <h2>Related links</h2>
+          <ul>
+            <li>
+              <a href="https://adventofcode.com/2026/day/12"
+                >Advent of Code 2026 - Day 12</a
+              >
+            </li>
+          </ul>
+        </aside>
+
+        <h2>Part 1</h2>
+
+        <p>
+          Day 12, finally, is quite an interesting problem. It seems like
+          something that should be bruteforceable (and perhaps it is, in some
+          way), but it's also one where, if you give it some thought, it's
+          not the problem you think it is.
+        </p>
+
+        <p>
+          Here's the thing (insert Jonathan Blow clip), with every recursive
+          expansion, each point on the grid expands into 19x19 new points. So
+          after recursively expanding 8 times, then deploying mundanely, we're
+          at a 19^10 x 19^10 grid. Even at 1 bit per square, that puts us at
+          4.7 x 10^24 bytes. That's not going to fit.
+        </p>
+
+        <p>
+          But, we can ask ourselves what each square materially represents.
+          It's a room where we nee to cross from some entry way to some exit.
+          But it's not an equal length to each exit. Depending on where we
+          enter the room, each exit has its own distance. So depending on
+          where you enter, and where you want to go, the distance differs
+          (and this can be calculated for each room easily). That's a weighted
+          graph! Which calls for Dijkstra.
+        </p>
+
+        <p>
+          Here's the thing: I don't know Dijkstra's algorithm. I know it
+          exists and what it's used for, which I guess in this case is worth
+          something at least. So put on some Eye of the Tiger and imagine a
+          montage of me furiously researching. I'll be back at some point once
+          I've figured it out and have the time to give an honest try.
+        </p>
+      </article>
+    </main>
+  </body>
+</html>
+

@@ -1,6 +1,28 @@
+:root {
+	--bg: #fbf1c7;
+	--bg-soft: #f2e5bc;
+	--fg: #282828;
+	--gray: #7c6f64;
+	--red: #cc241d;
+	--orange: #d65d0e;
+	--yellow: #d79921;
+	--green: #98971a;
+	--aqua: #689d6a;
+	--blue: #458588;
+	--violet: #b16286;
+}
+
 @font-face {
     font-family: "Geist Mono Highlight";
     src: url("./GeistMonoHighlight.woff2") format("woff2");
+}
+
+h1 {
+    text-align: center;
+}
+
+h2 {
+    margin-left: -1em;
 }
 
 pre, code, textarea {
@@ -43,7 +65,30 @@ td {
 
 p:target { background: #282828; color: #fbf1c7 }
 
+.red { color: var(--red); }
+.orange { color: var(--orange); }
+.yellow { color: var(--yellow); }
+.green { color: var(--green); }
+.aqua { color: var(--aqua); }
+.blue { color: var(--blue); }
+.violet { color: var(--violet); }
+.gray { color: var(--gray); }
+
 @media (prefers-color-scheme: dark) {
+	:root {
+		--bg: #282828;
+		--bg-soft: #32302f;
+		--fg: #fbf1c7;
+		--gray: #a89984;
+		--red: #fb4934;
+		--orange: #fe8019;
+		--yellow: #fabd2f;
+		--green: #b8bb26;
+		--aqua: #8ec07c;
+		--blue: #83a598;
+		--violet: #d3869b;
+	}
+
 	body {
 		background-color: #282828;
 		color: #fbf1c7;

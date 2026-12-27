@@ -18,6 +18,13 @@
       <article>
         <h1>Advent of Code 2026 - Day 2</h1>
 
+        <p>
+          The elves have a robot that follows some waypoints. The waypoints
+          appear in a repeating pattern of <span style="color: var(--red)">r</span><span style="color: var(--orange)">o</span><span style="color: var(--yellow)">y</span><span style="color: var(--green)">g</span><span style="color: var(--blue)">b</span><span style="color: var(--violet)">v</span>.
+          The input is a set of instructions, with each instruction meaning
+          "move until you reach this letter".
+        </p>
+
         <aside>
           <h2>Related links</h2>
           <ul>
@@ -29,35 +36,15 @@
           </ul>
         </aside>
 
+        <hr>
+
         <h2>Part 1</h2>
 
         <p>
-          Day 2 seems a lot less straightforward than day 1. The input is
-          basically a set of instructions, with the value of each instruction
-          being dependent on the previous instruction. I know Advent of Code
-          likes to colour a whole scenario but it sometimes gets in the way a
-          bit.
-        </p>
-        <p>
-          So there are 6 states we can be in:
-          <code>'r', 'o', 'y', 'g', 'b', 'v'</code>. We start in position
-          <code>'r'</code> and the value of the next position depends on the
-          current position, wrapping around if we get to the end. So
-          <code>'r' -> 'g'</code> would have a value of 3, since there are 3
-          steps from <code>'r'</code> to <code>'g'</code>. And
-          <code>'o' -> 'r'</code> has a value of 5, since it's 5 steps (wrapping
-          around at the end back to the start). Since we need the previous
-          position to calculate the value of the next position, we'll need two
-          variables:
-        </p>
-
-        <pre><code>char current_pos = 'r';
-char next_pos;</code></pre>
-
-        <p>
-          And then it's a matter of reading in each next position and
-          calculating the distance from the current position, and then stepping
-          forward. Let's make a function for the distance calculation:
+          They want us to figure out how far the robot moves given a program,
+          with the robot starting on <code style="color: var(--red)">r</code>.
+          So it's a matter of reading the next position and calculating the
+          distance the robot needs to move to get there. Rinse and repeat.
         </p>
 
         <pre><code>const char positions[6] = {'r', 'o', 'y', 'g', 'b', 'v'};
@@ -72,7 +59,7 @@ int get_distance(char current_pos, char next_pos) {
 	do {
 		distance++;
 		current_pos_index++;
-		if (current_pos_index > 5) {
+		if (current_pos_index &gt; 5) {
 			current_pos_index = 0;
 		}
 	} while (positions[current_pos_index] != next_pos);
@@ -81,28 +68,27 @@ int get_distance(char current_pos, char next_pos) {
 }</code></pre>
 
         <p>
-          Alright I made a list of characters just so that it's easy to check
-          where in the list you are. We start by moving our cursor to our
-          current position, and then we just step through the list until we find
-          our destination and return the number of steps. Probably other ways to
-          do this as well, but this seems straightforward enough.
+          Probably other ways to do this as well, but this seems
+          straightforward enough.
         </p>
 
         <p>Now the main loop becomes:</p>
 
-        <pre><code>while (file.get(next_pos) && next_pos != '\n') {
+        <pre><code>while (file.get(next_pos) &amp;&amp; next_pos != '\n') {
   total_distance += get_distance(current_pos, next_pos);
   current_pos = next_pos;
 }</code></pre>
 
         <p>And Bob has become the brother of your father.</p>
 
+        <hr>
+
         <h2>Part 2</h2>
 
         <p>
           For part 2, reading the description, it sounds like what they want us
           to do is sort the list of instructions and then perform the
-          calculation we did in part 1. So <code>vrvbvg</code> becomes
+          calculation we did in part 1. So <code>rvbvg</code> becomes
           <code>rvvvbg</code> and then we calculate the distance as normal. The
           sorting here is a bit peculiar: <code>r</code> always comes first, and
           then it's the rest of the characters in reverse order. However, we can
@@ -136,269 +122,6 @@ int get_distance(char current_pos, char next_pos) {
         <pre><code>int total = (1016 - 4) * 6 + 5 + 5 + 5 + 4;</code></pre>
 
         <p>And that's that <span>¯\_(ツ)_/¯.</span></p>
-
-        <h2>LLM Solution</h2>
-
-        <figure>
-          <figcaption>LLM solution to part 1</figcaption>
-          <pre><code>#include &ltcctype>
-#include &ltcstdlib>
-#include &ltfstream>
-#include &ltiostream>
-#include &ltiterator>
-#include &ltstring>
-
-int color_index(char c) {
-    switch (c) {
-        case 'r': return 0;
-        case 'o': return 1;
-        case 'y': return 2;
-        case 'g': return 3;
-        case 'b': return 4;
-        case 'v': return 5;
-        default: return -1;
-    }
-}
-
-long long compute_distance(const std::string& program) {
-    int cur = 0; // starts at red ('r')
-    long long total = 0;
-
-    for (char c : program) {
-        if (std::isspace(static_cast&ltunsigned char>(c))) {
-            continue;
-        }
-        int target = color_index(c);
-        if (target < 0) {
-            std::cerr << "Unexpected character in input: '" << c << "'\n";
-            std::exit(1);
-        }
-        int dist = (target - cur + 6) % 6;
-        if (dist == 0) {
-            dist = 6;
-        }
-        total += dist;
-        cur = target;
-    }
-
-    return total;
-}
-
-int main(int argc, char* argv[]) {
-    std::string filename = (argc > 1) ? argv[1] : "input.txt";
-    std::ifstream in(filename);
-    if (!in) {
-        std::cerr << "Failed to open " << filename << "\n";
-        return 1;
-    }
-
-    std::string program((std::istreambuf_iterator&ltchar>(in)),
-                        std::istreambuf_iterator&ltchar>());
-
-    std::cout << compute_distance(program) << "\n";
-    return 0;
-}</code></pre>
-        </figure>
-
-        <figure>
-          <figcaption>LLM solution to part 2</figcaption>
-          <pre>
-	<code>#include &ltarray>
-#include &ltcctype>
-#include &ltcstdlib>
-#include &ltfstream>
-#include &ltiostream>
-#include &ltiterator>
-#include &ltstring>
-
-int color_index(char c) {
-    switch (c) {
-        case 'r': return 0;
-        case 'o': return 1;
-        case 'y': return 2;
-        case 'g': return 3;
-        case 'b': return 4;
-        case 'v': return 5;
-        default: return -1;
-    }
-}
-
-long long compute_max_distance(const std::string& program) {
-    std::array&ltlong long, 6> counts{};
-
-    for (char c : program) {
-        if (std::isspace(static_cast&ltunsigned char>(c))) {
-            continue;
-        }
-        int idx = color_index(c);
-        if (idx < 0) {
-            std::cerr << "Unexpected character in input: '" << c << "'\n";
-            std::exit(1);
-        }
-        ++counts[idx];
-    }
-
-    int cur = 0; // starts at red ('r')
-    long long total = 0;
-
-    while (true) {
-        int best_target = -1;
-        int best_dist = 0;
-        for (int dist = 6; dist >= 1; --dist) {
-            int target = (cur + dist) % 6;
-            if (counts[target] > 0) {
-                best_target = target;
-                best_dist = dist;
-                break;
-            }
-        }
-        if (best_target == -1) {
-            break;
-        }
-        total += best_dist + 6LL * (counts[best_target] - 1);
-        counts[best_target] = 0;
-        cur = best_target;
-    }
-
-    return total;
-}
-
-int main(int argc, char* argv[]) {
-    std::string filename = (argc > 1) ? argv[1] : "input.txt";
-    std::ifstream in(filename);
-    if (!in) {
-        std::cerr << "Failed to open " << filename << "\n";
-        return 1;
-    }
-
-    std::string program((std::istreambuf_iterator&ltchar>(in)),
-                        std::istreambuf_iterator&ltchar>());
-
-    std::cout << compute_max_distance(program) << "\n";
-    return 0;
-}</code></pre>
-        </figure>
-
-        <p>
-          Our approaches to part 1 are basically the same, except the LLM is
-          doing some shenanigans with the input stream that I maybe don't quite
-          fully understand. Also, for the distance function it made a function
-          to convert from a character to a number, and then used the following
-          formula:
-        </p>
-
-        <pre><code>int dist = (target - cur + 6) % 6;
-if (dist == 0) {
-  dist = 6;
-}</code></pre>
-
-        <p>
-          I do kind of like that, feels more elegant than looping to count like
-          I did.
-        </p>
-
-        <p>
-          Part 2 it did completely different from what I thought it would do. I
-          thought it would sort the input and then do the normal distance
-          calculation. But lets see if we can figure out what it did from the
-          code:
-        </p>
-
-        <pre><code>std::array&ltlong long, 6> counts{};
-
-for (char c : program) {
-  if (std::isspace(static_cast&ltunsigned char>(c))) {
-    continue;
-  }
-  int idx = color_index(c);
-  if (idx < 0) {
-    std::cerr << "Unexpected character in input: '" << c << "'\n";
-    std::exit(1);
-  }
-  ++counts[idx];
-}</code></pre>
-
-        <p>
-          So here it's counting the occurrences of each index. This is something
-          I thought about doing as well before I realised the whole thing
-          reduces to a constant sum.
-        </p>
-
-        <pre><code>while (true) {
-  int best_target = -1;
-  int best_dist = 0;
-  for (int dist = 6; dist >= 1; --dist) {
-    int target = (cur + dist) % 6;
-    if (counts[target] > 0) {
-      best_target = target;
-      best_dist = dist;
-      break;
-    }
-  }
-  if (best_target == -1) {
-    break;
-  }
-  total += best_dist + 6LL * (counts[best_target] - 1);
-  counts[best_target] = 0;
-  cur = best_target;
-}</code></pre>
-
-        <p>
-          This part looks way more complicated than it needs to be. It loops
-          over the counts and finds the next best target to jump to, and then
-          does the constant calculation we talked about earlier:
-          <code>total += best_dist + 6LL * (counts[best_target] - 1)</code>. It
-          sums the distance with <code>6 * (count - 1)</code>. I think the
-          looping to find the next best distance is a waste, since these are
-          easily verifiable beforehand.
-        </p>
-
-        <p>Anyways, let's do some benchmarks:</p>
-
-        <table>
-          <caption>
-            Benchmarks of my solutions vs. that of the LLM.
-          </caption>
-          <thead>
-            <tr>
-              <th scope="col">Solution</th>
-              <th scope="col">Min</th>
-              <th scope="col">Median</th>
-              <th scope="col">Mean</th>
-            </tr>
-          </thead>
-          <tr>
-            <th scope="row">Petri part 1</th>
-            <td>`29.92 us`</td>
-            <td>`35.67 us`</td>
-            <td>`38.70 us`</td>
-          </tr>
-          <tr>
-            <th scope="row">LLM part 1</th>
-            <td>`21.33 us`</td>
-            <td>`24.25 us`</td>
-            <td>`25.52 us`</td>
-          </tr>
-          <tr>
-            <th scope="row">Petri part 2</th>
-            <td>`1.71 us`</td>
-            <td>`1.79 us`</td>
-            <td>`1.83 us`</td>
-          </tr>
-          <tr>
-            <th scope="row">LLM part 2</th>
-            <td>`20.71 us`</td>
-            <td>`23.75 us`</td>
-            <td>`28.39 us`</td>
-          </tr>
-        </table>
-
-        <p>
-          So the index and formula approach it did is better than looping to
-          calculate the distance like I did, which is kind of neat. Part 2 is
-          obviously a wash since my solution basically just times how long it
-          takes to print to standard out.
-        </p>
       </article>
     </main>
   </body>

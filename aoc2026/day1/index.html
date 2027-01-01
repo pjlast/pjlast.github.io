@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>pjlast</title>
+    <meta name="description" content="Petri&#39;s place">
+    <link rel="stylesheet" href="../../styles.css">
+
+<style>
+  .error-message {
+      color: var(--red);
+  }
+
+  textarea[aria-invalid="true"] {
+      border: 2px solid var(--red);
+      outline-color: var(--red);
+  }
+</style>
+  </head>
+
+  <body>
+    <header>
+      <a href="/">pjlast</a> / <a href="/aoc2026">aoc2026</a> / day1
+    </header>
+
+    <main>
+      <article>
+        <h1>Advent of Code 2026 - Day 1</h1>
+
+        <p>
+          The elves need to find some parts, which are all stored in
+          containers, but all we have is a list of each container's ID number.
+        </p>
+
+        <aside>
+          <p>
+            You can view the source code for the solutions of these problems
+            by simply viewing the page source.
+          </p>
+          <h2>Related links</h2>
+          <ul>
+            <li>
+              <a href="https://adventofcode.com/2026/day/1"
+                >Advent of Code 2026 - Day 1</a
+              >
+            </li>
+          </ul>
+        </aside>
+
+        <hr>
+
+        <h2>Part 1</h2>
+
+        <!-- SOLUTIONS -->
+        <script>
+            // The solutions to part 1 and part 2 of day 1 are basically the
+            // same, except in part 2 we take the 3 numbers with lowest count
+            // instead of the highest count.
+
+            /**
+             * Solution to part 1:
+             * 1. Split the input on newlines and parse numbers.
+             * 2. Count the occurrences of each number.
+             * 3. Sort in descending order according to the counts.
+             * 4. Take the first 3 numbers and multiply them.
+             *
+             * @param {string} input - List of newline separated numbers.
+             */
+            function part1(input) {
+                const counts = new Map();
+                input.trim().split('\n').map((line) => Number(line)).forEach((num) => {
+                    counts.set(num, (counts.get(num) ?? 0) + 1);
+                });
+                const total = counts.entries().toArray().toSorted(([k1, v1], [k2, v2]) => v2 - v1).slice(0, 3).reduce((acc, current) => acc * current, 1);
+                console.log(total);
+            }
+
+            /**
+             * Solution to part 2:
+             * 1. Split the input on newlines and parse numbers.
+             * 2. Count the occurrences of each number.
+             * 3. Sort in ascending order according to the counts.
+             * 4. Take the first 3 numbers and multiply them.
+             *
+             * @param {string} input - List of newline separated numbers.
+             */
+            function part2(input) {
+                const counts = new Map();
+                input.trim().split('\n').map((line) => Number(line)).forEach((num) => {
+                    counts.set(num, (counts.get(num) ?? 0) + 1);
+                });
+                const total = counts.entries().toArray().toSorted(([k1, v1], [k2, v2]) => v2 - v1).slice(0, 3).reduce((acc, current) => acc * current, 1);
+                console.log(total);
+            }
+        </script>
+
+        <p>
+          Luckily they remember that three of the parts they are looking for
+          are their most common parts, so we just need to find the three most
+          common ID numbers from the list. This isn't even something we have
+          to deduce ourselves, it's right there in the problem description:
+
+          <q cite="https://adventofcode.com/2026/day/1"
+             >... identify the three most common IDs in the list.</q>
+
+          Pretty straightforward as far as problems go.
+        </p>
+
+        <p>
+          This isn't a particularly interesting problem to talk about. The
+          solution is:
+        </p>
+        <ol>
+          <li>Count the items in the list.</li>
+          <li>Sort the list in descending order according to the count.</li>
+          <li>Take the top three items in the list with the highest counts.</li>
+        </ol>
+
+        <p>
+          Let's see what this looks like step-by-step with one of the examples:
+        </p>
+
+        <textarea
+            id='example-input-1'
+            style='field-sizing: content; width: 10ch;'
+            aria-describedby="num-error" 
+            aria-invalid="false"
+        >57
+57
+55
+57
+76
+78
+57
+45
+43
+78
+43
+76
+43
+78
+57
+45
+57
+76
+43
+43
+76</textarea>
+        <p id="input-error" role="alert" class="error-message"></p>
+
+        <p>First we count the occurence of each number in the list:</p>
+        <textarea readonly id='example-input-2' style='field-sizing: content; width: 20ch;'></textarea>
+
+        <p>Next we sort the list according to the counts in descending order:</p>
+        <textarea readonly id='example-input-3' style='field-sizing: content; width: 20ch;'></textarea>
+
+        <p>Then we take the 3 numbers with the highest count (the first 3 numbers in the list):</p>
+        <textarea readonly id='example-input-4' style='field-sizing: content; width: 20ch;'></textarea>
+
+        <p>And we multiply them together to get the final answer:</p>
+        <output for="example-input-1">
+            <math id='part1-final-output' display=block></math>
+        </output>
+
+    <script>
+        {
+            const exampleInput1 = document.getElementById('example-input-1');
+            const exampleInput2 = document.getElementById('example-input-2');
+            const exampleInput3 = document.getElementById('example-input-3');
+            const exampleInput4 = document.getElementById('example-input-4');
+            const part1Output = document.getElementById('part1-final-output');
+            const errorEl = document.getElementById("input-error");
+
+            function calculateSolution() {
+                try {
+                    errorEl.textContent = "";
+                    exampleInput1.setAttribute("aria-invalid", "false");
+
+                    const input = exampleInput1.value;
+                    const counts = new Map();
+                    input.trim().split('\n')
+                        .map((line) => {
+                            const num = Number(line)
+                            if (Number.isNaN(num)) {
+                                throw new Error(`'${line}' is not a number`);
+                            }
+                            return num;
+                        })
+                        .forEach((n) => counts.set(n, (counts.get(n) ?? 0) + 1));
+
+                    if (counts.size < 3) {
+                        throw new Error('there needs to be at least 3 different numbers in the list');
+                    }
+
+                    const entriesList = counts.entries().toArray();
+                    exampleInput2.value = entriesList.map(([key, value]) => `${key}: ${value}`).join('\n');
+
+                    const sortedEntriesList = entriesList.toSorted(([k1, v1], [k2, v2]) => v2 - v1);
+                    exampleInput3.value = sortedEntriesList.map(([key, value]) => `${key}: ${value}`).join('\n');
+
+                    const top3 = sortedEntriesList.slice(0, 3).map(([key, _]) => key);
+                    exampleInput4.value = top3.map((key) => `${key}`).join('\n');
+
+                    const total = top3[0] * top3[1] * top3[2];
+
+                    part1Output.innerHTML = `<mn>${top3[0]}</mn>
+<mo>&times;</mo>
+<mn>${top3[1]}</mn>
+<mo>&times;</mo>
+<mn>${top3[2]}</mn>
+<mo>=</mo>
+<mn>${total}</mn>`;
+                } catch (e) {
+                    errorEl.textContent = e.message;
+                    exampleInput1.setAttribute("aria-invalid", "true");
+                }
+            }
+
+            exampleInput1.addEventListener('input', calculateSolution);
+            calculateSolution();
+        }
+    </script>
+
+        <hr>
+
+        <h2>Part 2</h2>
+
+        <p>
+          Part 2 is basically the same, except we take the 3 least common
+          numbers instead of the 3 most common numbers.
+        </p>
+
+        <textarea
+            id='part2-example-input-1'
+            style='field-sizing: content; width: 10ch;'
+            aria-describedby="num-error" 
+            aria-invalid="false"
+        >57
+57
+55
+57
+76
+78
+57
+45
+43
+78
+43
+76
+43
+78
+57
+45
+57
+76
+43
+43
+76</textarea>
+        <p id="part2-input-error" role="alert" class="error-message"></p>
+
+        <p>First we count the occurence of each number in the list:</p>
+        <textarea readonly id='part2-example-input-2' style='field-sizing: content; width: 20ch;'></textarea>
+
+        <p>Next we sort the list according to the counts in <strong>ascending</strong> order:</p>
+        <textarea readonly id='part2-example-input-3' style='field-sizing: content; width: 20ch;'></textarea>
+
+        <p>Then we take the 3 numbers with the <strong>lowest</strong> count (the first 3 numbers in the list):</p>
+        <textarea readonly id='part2-example-input-4' style='field-sizing: content; width: 20ch;'></textarea>
+
+        <p>And we multiply them together to get the final answer:</p>
+        <output for="part2-example-input-1">
+            <math id='part2-final-output' display=block></math>
+        </output>
+
+    <script>
+        {
+            const exampleInput1 = document.getElementById('part2-example-input-1');
+            const exampleInput2 = document.getElementById('part2-example-input-2');
+            const exampleInput3 = document.getElementById('part2-example-input-3');
+            const exampleInput4 = document.getElementById('part2-example-input-4');
+            const part1Output = document.getElementById('part2-final-output');
+            const errorEl = document.getElementById("part2-input-error");
+
+            function calculateSolution() {
+                try {
+                    errorEl.textContent = "";
+                    exampleInput1.setAttribute("aria-invalid", "false");
+
+                    const input = exampleInput1.value;
+                    const counts = new Map();
+                    input.trim().split('\n')
+                        .map((line) => {
+                            const num = Number(line)
+                            if (Number.isNaN(num)) {
+                                throw new Error(`'${line}' is not a number`);
+                            }
+                            return num;
+                        })
+                        .forEach((n) => counts.set(n, (counts.get(n) ?? 0) + 1));
+
+                    if (counts.size < 3) {
+                        throw new Error('there needs to be at least 3 different numbers in the list');
+                    }
+
+                    const entriesList = counts.entries().toArray();
+                    exampleInput2.value = entriesList.map(([key, value]) => `${key}: ${value}`).join('\n');
+
+                    const sortedEntriesList = entriesList.toSorted(([k1, v1], [k2, v2]) => v1 - v2);
+                    exampleInput3.value = sortedEntriesList.map(([key, value]) => `${key}: ${value}`).join('\n');
+
+                    const lowest3 = sortedEntriesList.slice(0, 3).map(([key, _]) => key);
+                    exampleInput4.value = lowest3.map((key) => `${key}`).join('\n');
+
+                    const total = lowest3[0] * lowest3[1] * lowest3[2];
+
+                    part1Output.innerHTML = `<mn>${lowest3[0]}</mn>
+<mo>&times;</mo>
+<mn>${lowest3[1]}</mn>
+<mo>&times;</mo>
+<mn>${lowest3[2]}</mn>
+<mo>=</mo>
+<mn>${total}</mn>`;
+                } catch (e) {
+                    errorEl.textContent = e.message;
+                    exampleInput1.setAttribute("aria-invalid", "true");
+                }
+            }
+
+            exampleInput1.addEventListener('input', calculateSolution);
+            calculateSolution();
+        }
+    </script>
+
+        <hr>
+
+      </article>
+    </main>
+  </body>
+</html>

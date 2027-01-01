@@ -16,8 +16,10 @@ h1 {
     text-align: center;
 }
 
-h2 {
-    margin-left: -1em;
+@media (min-width: 72ch) {
+    h2 {
+        margin-left: -1em;
+    }
 }
 
 body {

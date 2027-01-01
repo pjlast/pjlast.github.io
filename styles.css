@@ -16,12 +16,6 @@ h1 {
     text-align: center;
 }
 
-@media (min-width: 72ch) {
-    h2 {
-        margin-left: -1em;
-    }
-}
-
 body {
 	background-color: #fbf1c7;
 	color: #282828;

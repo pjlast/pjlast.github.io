@@ -4,25 +4,127 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
-    <title>pjlast</title>
-    <meta name="description" content="Petri&#39;s place">
+    <title>Advent of Code 2026 - Day 1 | pjlast</title>
+    <meta name="description" content="Advent of Code 2026 Day 1 walkthrough and interactive JavaScript solution">
     <link rel="stylesheet" href="../../styles.css">
 
-<style>
-  .error-message {
-      color: var(--red);
-  }
+    <style>
+      :root {
+        color-scheme: light dark;
+      }
 
-  textarea[aria-invalid="true"] {
-      border: 2px solid var(--red);
-      outline-color: var(--red);
-  }
-</style>
+      .solution-details {
+        margin-block: 1rem;
+        border: 1px solid var(--gray);
+        border-radius: 4px;
+        background-color: var(--bg-soft);
+      }
+
+      .solution-details summary {
+        cursor: pointer;
+        padding: 0.5rem 0.75rem;
+        font-weight: 600;
+      }
+
+      .solution-details pre {
+        margin: 0;
+        padding: 0.75rem;
+        border-top: 1px solid var(--gray);
+        overflow-x: auto;
+        font-size: 0.9rem;
+        line-height: 1.45;
+      }
+
+      .walkthrough {
+        margin-block: 1rem 1.5rem;
+      }
+
+      .pipeline {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(12ch, 1fr));
+        gap: 0.75rem;
+        align-items: start;
+      }
+
+      .step {
+        display: flex;
+        flex-direction: column;
+        gap: 0.35rem;
+        min-width: 0;
+      }
+
+      .step-label {
+        font-size: 0.85rem;
+        font-weight: 600;
+        line-height: 1.3;
+      }
+
+      .walkthrough textarea,
+      .step-box {
+        box-sizing: border-box;
+        width: 100%;
+        margin: 0;
+        padding: 0.5rem;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        font-size: 0.9rem;
+        line-height: 1.4;
+        border: 1px solid var(--gray);
+        border-radius: 4px;
+        color: var(--fg);
+      }
+
+      .walkthrough textarea {
+        background-color: var(--bg);
+        resize: vertical;
+      }
+
+      .walkthrough textarea:focus-visible {
+        outline: 2px solid var(--blue);
+        outline-offset: 1px;
+      }
+
+      .walkthrough textarea[aria-invalid="true"] {
+        border: 2px solid var(--red);
+        outline-color: var(--red);
+      }
+
+      .step-box {
+        background-color: var(--bg-soft);
+        min-height: 2.5rem;
+        max-height: 31rem;
+        overflow: auto;
+      }
+
+      .walkthrough[data-invalid="true"] .step-box {
+        opacity: 0.5;
+      }
+
+      .error-message {
+        color: var(--red);
+        font-weight: 600;
+        margin-block: 0.6rem;
+      }
+
+      .error-message:empty {
+        display: none;
+      }
+
+      .final-output {
+        display: block;
+        min-height: 1.6em;
+      }
+
+      .final-output math {
+        font-size: 1.15rem;
+      }
+    </style>
   </head>
 
   <body>
     <header>
-      <a href="/">pjlast</a> / <a href="/aoc2026">aoc2026</a> / day1
+      <nav aria-label="Breadcrumb">
+        <a href="/">pjlast</a> / <a href="/aoc2026">aoc2026</a> / day1
+      </nav>
     </header>
 
     <main>
@@ -35,10 +137,6 @@
         </p>
 
         <aside>
-          <p>
-            You can view the source code for the solutions of these problems
-            by simply viewing the page source.
-          </p>
           <h2>Related links</h2>
           <ul>
             <li>
@@ -53,49 +151,6 @@
 
         <h2>Part 1</h2>
 
-        <!-- SOLUTIONS -->
-        <script>
-            // The solutions to part 1 and part 2 of day 1 are basically the
-            // same, except in part 2 we take the 3 numbers with lowest count
-            // instead of the highest count.
-
-            /**
-             * Solution to part 1:
-             * 1. Split the input on newlines and parse numbers.
-             * 2. Count the occurrences of each number.
-             * 3. Sort in descending order according to the counts.
-             * 4. Take the first 3 numbers and multiply them.
-             *
-             * @param {string} input - List of newline separated numbers.
-             */
-            function part1(input) {
-                const counts = new Map();
-                input.trim().split('\n').map((line) => Number(line)).forEach((num) => {
-                    counts.set(num, (counts.get(num) ?? 0) + 1);
-                });
-                const total = counts.entries().toArray().toSorted(([k1, v1], [k2, v2]) => v2 - v1).slice(0, 3).reduce((acc, current) => acc * current, 1);
-                console.log(total);
-            }
-
-            /**
-             * Solution to part 2:
-             * 1. Split the input on newlines and parse numbers.
-             * 2. Count the occurrences of each number.
-             * 3. Sort in ascending order according to the counts.
-             * 4. Take the first 3 numbers and multiply them.
-             *
-             * @param {string} input - List of newline separated numbers.
-             */
-            function part2(input) {
-                const counts = new Map();
-                input.trim().split('\n').map((line) => Number(line)).forEach((num) => {
-                    counts.set(num, (counts.get(num) ?? 0) + 1);
-                });
-                const total = counts.entries().toArray().toSorted(([k1, v1], [k2, v2]) => v2 - v1).slice(0, 3).reduce((acc, current) => acc * current, 1);
-                console.log(total);
-            }
-        </script>
-
         <p>
           Luckily they remember that three of the parts they are looking for
           are their most common parts, so we just need to find the three most
@@ -103,7 +158,8 @@
           to deduce ourselves, it's right there in the problem description:
 
           <q cite="https://adventofcode.com/2026/day/1"
-             >... identify the three most common IDs in the list.</q>
+            >... identify the three most common IDs in the list.</q
+          >
 
           Pretty straightforward as far as problems go.
         </p>
@@ -113,21 +169,30 @@
           solution is:
         </p>
         <ol>
-          <li>Count the items in the list.</li>
+          <li>Count the occurrences of each item in the list.</li>
           <li>Sort the list in descending order according to the count.</li>
           <li>Take the top three items in the list with the highest counts.</li>
         </ol>
 
+        <details class="solution-details">
+          <summary>View JavaScript solution</summary>
+          <pre><code id="solution-code"></code></pre>
+        </details>
+
         <p>
-          Let's see what this looks like step-by-step with one of the examples:
+          Let's see what this looks like step-by-step with the given example:
         </p>
 
-        <textarea
-            id='example-input-1'
-            style='field-sizing: content; width: 10ch;'
-            aria-describedby="num-error" 
-            aria-invalid="false"
-        >57
+        <section class="walkthrough" data-order="desc" aria-label="Part 1 interactive walkthrough">
+          <div class="pipeline">
+            <div class="step">
+              <label class="step-label" for="part1-input">Input IDs</label>
+              <textarea
+                id="part1-input"
+                rows="21"
+                aria-describedby="part1-error"
+                aria-invalid="false"
+              >57
 57
 55
 57
@@ -148,96 +213,53 @@
 43
 43
 76</textarea>
-        <p id="input-error" role="alert" class="error-message"></p>
+            </div>
 
-        <p>First we count the occurence of each number in the list:</p>
-        <textarea readonly id='example-input-2' style='field-sizing: content; width: 20ch;'></textarea>
+            <div class="step">
+              <span class="step-label" id="part1-counts-label">1. Counts</span>
+              <pre class="step-box" data-step="counts" aria-labelledby="part1-counts-label"></pre>
+            </div>
 
-        <p>Next we sort the list according to the counts in descending order:</p>
-        <textarea readonly id='example-input-3' style='field-sizing: content; width: 20ch;'></textarea>
+            <div class="step">
+              <span class="step-label" id="part1-sorted-label">2. Sorted (desc)</span>
+              <pre class="step-box" data-step="sorted" aria-labelledby="part1-sorted-label"></pre>
+            </div>
 
-        <p>Then we take the 3 numbers with the highest count (the first 3 numbers in the list):</p>
-        <textarea readonly id='example-input-4' style='field-sizing: content; width: 20ch;'></textarea>
+            <div class="step">
+              <span class="step-label" id="part1-picked-label">3. Top 3</span>
+              <pre class="step-box" data-step="picked" aria-labelledby="part1-picked-label"></pre>
+            </div>
+          </div>
 
-        <p>And we multiply them together to get the final answer:</p>
-        <output for="example-input-1">
-            <math id='part1-final-output' display=block></math>
-        </output>
+          <p id="part1-error" role="alert" class="error-message"></p>
 
-    <script>
-        {
-            const exampleInput1 = document.getElementById('example-input-1');
-            const exampleInput2 = document.getElementById('example-input-2');
-            const exampleInput3 = document.getElementById('example-input-3');
-            const exampleInput4 = document.getElementById('example-input-4');
-            const part1Output = document.getElementById('part1-final-output');
-            const errorEl = document.getElementById("input-error");
-
-            function calculateSolution() {
-                try {
-                    errorEl.textContent = "";
-                    exampleInput1.setAttribute("aria-invalid", "false");
-
-                    const input = exampleInput1.value;
-                    const counts = new Map();
-                    input.trim().split('\n')
-                        .map((line) => {
-                            const num = Number(line)
-                            if (Number.isNaN(num)) {
-                                throw new Error(`'${line}' is not a number`);
-                            }
-                            return num;
-                        })
-                        .forEach((n) => counts.set(n, (counts.get(n) ?? 0) + 1));
-
-                    if (counts.size < 3) {
-                        throw new Error('there needs to be at least 3 different numbers in the list');
-                    }
-
-                    const entriesList = counts.entries().toArray();
-                    exampleInput2.value = entriesList.map(([key, value]) => `${key}: ${value}`).join('\n');
-
-                    const sortedEntriesList = entriesList.toSorted(([k1, v1], [k2, v2]) => v2 - v1);
-                    exampleInput3.value = sortedEntriesList.map(([key, value]) => `${key}: ${value}`).join('\n');
-
-                    const top3 = sortedEntriesList.slice(0, 3).map(([key, _]) => key);
-                    exampleInput4.value = top3.map((key) => `${key}`).join('\n');
-
-                    const total = top3[0] * top3[1] * top3[2];
-
-                    part1Output.innerHTML = `<mn>${top3[0]}</mn>
-<mo>&times;</mo>
-<mn>${top3[1]}</mn>
-<mo>&times;</mo>
-<mn>${top3[2]}</mn>
-<mo>=</mo>
-<mn>${total}</mn>`;
-                } catch (e) {
-                    errorEl.textContent = e.message;
-                    exampleInput1.setAttribute("aria-invalid", "true");
-                }
-            }
-
-            exampleInput1.addEventListener('input', calculateSolution);
-            calculateSolution();
-        }
-    </script>
+          <p>And we multiply them together to get the final answer:</p>
+          <output class="final-output" for="part1-input">
+            <math data-step="math" display="block"></math>
+          </output>
+        </section>
 
         <hr>
 
         <h2>Part 2</h2>
 
         <p>
-          Part 2 is basically the same, except we take the 3 least common
-          numbers instead of the 3 most common numbers.
+          Part 2 is basically the same, except we sort in
+          <strong>ascending</strong> order and take the 3
+          <strong>least</strong> common numbers instead of the 3 most common
+          numbers.
         </p>
 
-        <textarea
-            id='part2-example-input-1'
-            style='field-sizing: content; width: 10ch;'
-            aria-describedby="num-error" 
-            aria-invalid="false"
-        >57
+        <section class="walkthrough" data-order="asc" aria-label="Part 2 interactive walkthrough">
+          <div class="pipeline">
+            <div class="step">
+              <label class="step-label" for="part2-input">Input IDs</label>
+              <textarea
+                id="part2-input"
+                rows="21"
+                aria-describedby="part2-error"
+                aria-invalid="false"
+              >57
 57
 55
 57
@@ -258,84 +280,152 @@
 43
 43
 76</textarea>
-        <p id="part2-input-error" role="alert" class="error-message"></p>
+            </div>
 
-        <p>First we count the occurence of each number in the list:</p>
-        <textarea readonly id='part2-example-input-2' style='field-sizing: content; width: 20ch;'></textarea>
+            <div class="step">
+              <span class="step-label" id="part2-counts-label">1. Counts</span>
+              <pre class="step-box" data-step="counts" aria-labelledby="part2-counts-label"></pre>
+            </div>
 
-        <p>Next we sort the list according to the counts in <strong>ascending</strong> order:</p>
-        <textarea readonly id='part2-example-input-3' style='field-sizing: content; width: 20ch;'></textarea>
+            <div class="step">
+              <span class="step-label" id="part2-sorted-label">2. Sorted (asc)</span>
+              <pre class="step-box" data-step="sorted" aria-labelledby="part2-sorted-label"></pre>
+            </div>
 
-        <p>Then we take the 3 numbers with the <strong>lowest</strong> count (the first 3 numbers in the list):</p>
-        <textarea readonly id='part2-example-input-4' style='field-sizing: content; width: 20ch;'></textarea>
+            <div class="step">
+              <span class="step-label" id="part2-picked-label">3. Lowest 3</span>
+              <pre class="step-box" data-step="picked" aria-labelledby="part2-picked-label"></pre>
+            </div>
+          </div>
 
-        <p>And we multiply them together to get the final answer:</p>
-        <output for="part2-example-input-1">
-            <math id='part2-final-output' display=block></math>
-        </output>
+          <p id="part2-error" role="alert" class="error-message"></p>
 
-    <script>
-        {
-            const exampleInput1 = document.getElementById('part2-example-input-1');
-            const exampleInput2 = document.getElementById('part2-example-input-2');
-            const exampleInput3 = document.getElementById('part2-example-input-3');
-            const exampleInput4 = document.getElementById('part2-example-input-4');
-            const part1Output = document.getElementById('part2-final-output');
-            const errorEl = document.getElementById("part2-input-error");
-
-            function calculateSolution() {
-                try {
-                    errorEl.textContent = "";
-                    exampleInput1.setAttribute("aria-invalid", "false");
-
-                    const input = exampleInput1.value;
-                    const counts = new Map();
-                    input.trim().split('\n')
-                        .map((line) => {
-                            const num = Number(line)
-                            if (Number.isNaN(num)) {
-                                throw new Error(`'${line}' is not a number`);
-                            }
-                            return num;
-                        })
-                        .forEach((n) => counts.set(n, (counts.get(n) ?? 0) + 1));
-
-                    if (counts.size < 3) {
-                        throw new Error('there needs to be at least 3 different numbers in the list');
-                    }
-
-                    const entriesList = counts.entries().toArray();
-                    exampleInput2.value = entriesList.map(([key, value]) => `${key}: ${value}`).join('\n');
-
-                    const sortedEntriesList = entriesList.toSorted(([k1, v1], [k2, v2]) => v1 - v2);
-                    exampleInput3.value = sortedEntriesList.map(([key, value]) => `${key}: ${value}`).join('\n');
-
-                    const lowest3 = sortedEntriesList.slice(0, 3).map(([key, _]) => key);
-                    exampleInput4.value = lowest3.map((key) => `${key}`).join('\n');
-
-                    const total = lowest3[0] * lowest3[1] * lowest3[2];
-
-                    part1Output.innerHTML = `<mn>${lowest3[0]}</mn>
-<mo>&times;</mo>
-<mn>${lowest3[1]}</mn>
-<mo>&times;</mo>
-<mn>${lowest3[2]}</mn>
-<mo>=</mo>
-<mn>${total}</mn>`;
-                } catch (e) {
-                    errorEl.textContent = e.message;
-                    exampleInput1.setAttribute("aria-invalid", "true");
-                }
-            }
-
-            exampleInput1.addEventListener('input', calculateSolution);
-            calculateSolution();
-        }
-    </script>
-
-        <hr>
-
+          <p>And we multiply them together to get the final answer:</p>
+          <output class="final-output" for="part2-input">
+            <math data-step="math" display="block"></math>
+          </output>
+        </section>
       </article>
     </main>
+
+    <script id="solution-script">
+      function solve(input, { ascending = false } = {}) {
+        const lines = input
+          .split("\n")
+          .map((line) => line.trim())
+          .filter((line) => line !== "");
+
+        const counts = new Map();
+        for (const line of lines) {
+          const num = Number(line);
+          if (!Number.isFinite(num)) {
+            throw new Error(`'${line}' is not a number`);
+          }
+          counts.set(num, (counts.get(num) ?? 0) + 1);
+        }
+
+        if (counts.size < 3) {
+          throw new Error("there needs to be at least 3 different numbers in the list");
+        }
+
+        const entries = [...counts];
+        const sorted = entries.toSorted(([, a], [, b]) =>
+          ascending ? a - b : b - a,
+        );
+        const picked = sorted.slice(0, 3).map(([num]) => num);
+        const product = picked.reduce((acc, num) => acc * num, 1);
+
+        return { entries, sorted, picked, product };
+      }
+
+      const part1 = (input) => solve(input).product;
+      const part2 = (input) => solve(input, { ascending: true }).product;
+    </script>
+
+    <script>
+      {
+        const MATH_NS = "http://www.w3.org/1998/Math/MathML";
+
+        const rawSource = document
+          .getElementById("solution-script")
+          .textContent.replace(/^\n+|\s+$/g, "");
+        const minIndent = Math.min(
+          ...rawSource
+            .split("\n")
+            .filter((line) => line.trim() !== "")
+            .map((line) => {
+                const match = line.match(/^ */);
+                return match ? match[0].length : 0;
+            }),
+        );
+        document.getElementById("solution-code").textContent = rawSource
+          .split("\n")
+          .map((line) => line.slice(minIndent))
+          .join("\n");
+
+        function makeMathEl(tag, text) {
+          const el = document.createElementNS(MATH_NS, tag);
+          el.textContent = text;
+          return el;
+        }
+
+        function formatEntries(entries) {
+          return entries.map(([num, count]) => `${num}: ${count}`).join("\n");
+        }
+
+        function initWalkthrough(root) {
+          const ascending = root.dataset.order === "asc";
+          const inputEl = root.querySelector("textarea");
+          const countsEl = root.querySelector('[data-step="counts"]');
+          const sortedEl = root.querySelector('[data-step="sorted"]');
+          const pickedEl = root.querySelector('[data-step="picked"]');
+          const mathEl = root.querySelector('[data-step="math"]');
+          const errorEl = root.querySelector(".error-message");
+
+          function update() {
+            const lineCount = inputEl.value.split("\n").length;
+            inputEl.rows = Math.min(22, Math.max(4, lineCount));
+
+            try {
+              const { entries, sorted, picked, product } = solve(inputEl.value, {
+                ascending,
+              });
+
+              errorEl.textContent = "";
+              inputEl.setAttribute("aria-invalid", "false");
+              delete root.dataset.invalid;
+
+              countsEl.textContent = formatEntries(entries);
+              sortedEl.textContent = formatEntries(sorted);
+              pickedEl.textContent = picked.join("\n");
+
+              mathEl.replaceChildren(
+                makeMathEl("mn", String(picked[0])),
+                makeMathEl("mo", "\u00d7"),
+                makeMathEl("mn", String(picked[1])),
+                makeMathEl("mo", "\u00d7"),
+                makeMathEl("mn", String(picked[2])),
+                makeMathEl("mo", "="),
+                makeMathEl("mn", String(product)),
+              );
+            } catch (err) {
+              errorEl.textContent = err.message;
+              inputEl.setAttribute("aria-invalid", "true");
+              root.dataset.invalid = "true";
+              countsEl.textContent = "";
+              sortedEl.textContent = "";
+              pickedEl.textContent = "";
+              mathEl.replaceChildren();
+            }
+          }
+
+          inputEl.addEventListener("input", update);
+
+          update();
+        }
+
+        document.querySelectorAll(".walkthrough").forEach(initWalkthrough);
+      }
+    </script>
   </body>
 </html>
